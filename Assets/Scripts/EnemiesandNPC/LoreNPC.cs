@@ -38,6 +38,7 @@ public class LoreNPC : MonoBehaviour
     private bool isTalking = false;
     private bool isPlayerNear = false;
     private bool rewardGiven = false;
+    private bool wasPlayerNear = false;
 
     public bool IsPlayerNear
     {
@@ -78,6 +79,14 @@ public class LoreNPC : MonoBehaviour
 
         float distance = Vector3.Distance(transform.position, player.transform.position);
         isPlayerNear = distance <= interactionDistance;
+
+        // Play a sound when the player first approaches.
+        if (isPlayerNear && !wasPlayerNear)
+        {
+            AudioManager.PlaySfx("npc_chime");
+        }
+
+        wasPlayerNear = isPlayerNear;
 
         if (isTalking)
         {

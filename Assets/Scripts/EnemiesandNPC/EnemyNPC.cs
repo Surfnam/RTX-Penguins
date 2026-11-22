@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -32,9 +31,12 @@ public class EnemyNPC : MonoBehaviour
     {
         if (player == null || !navMeshAgent.isActiveAndEnabled || !navMeshAgent.isOnNavMesh)
         {
+            AudioManager.SetDanger(this, false);
             return;
         }
 
+        // Play danger music when the player enters the enemy's area.
+        AudioManager.SetDanger(this, playerInArea());
         if (bouncing)
         {
             if (!navMeshAgent.pathPending &&
@@ -75,6 +77,11 @@ public class EnemyNPC : MonoBehaviour
         }
     }
 
+    void OnDisable()
+    {
+        AudioManager.SetDanger(this, false);
+    }
+
     bool playerInArea()
     {
         Vector3 playerPosition = player.transform.position;
@@ -100,6 +107,9 @@ public class EnemyNPC : MonoBehaviour
 
     void hitPlayer()
     {
+        // Play the enemy hit sound.
+        AudioManager.PlaySfx("enemy_hit");
+
         // Kill the player when caught.
         player.GetComponent<PlayerController>()?.Die();
 
