@@ -3,6 +3,8 @@ using UnityEngine.SceneManagement;
 
 public class PenguinMenuController : MonoBehaviour
 {
+    private const int JumpPotionPrice = 5;
+
     public enum ScreenState
     {
         Start,
@@ -10,23 +12,33 @@ public class PenguinMenuController : MonoBehaviour
         Settings,
         Paused,
         Win,
-        Lose
+        Lose,
+        Shop
     }
-
     [SerializeField] private ScreenState currentScreen = ScreenState.Start;
 
     private ScreenState settingsReturnScreen = ScreenState.Start;
+    private ScreenState shopReturnScreen = ScreenState.Win;
     private GUIStyle titleStyle;
     private GUIStyle subtitleStyle;
     private GUIStyle buttonStyle;
     private GUIStyle panelStyle;
     private GUIStyle labelStyle;
+    private Inventory shopInventory;
+    private Sprite jumpPotionIcon;
+    private string shopMessage = "";
 
     public ScreenState CurrentScreen => currentScreen;
     public bool IsGameplayActive => currentScreen == ScreenState.Playing;
 
     private void Awake()
     {
+        jumpPotionIcon = Resources.Load<Sprite>("Inventory/JumpPotionIcon");
+        if (jumpPotionIcon == null)
+        {
+            Debug.LogError("Jump potion icon is missing at Resources/Inventory/JumpPotionIcon.");
+        }
+
         ApplyScreenState(currentScreen);
     }
 
@@ -37,6 +49,9 @@ public class PenguinMenuController : MonoBehaviour
 
     private void Update()
     {
+        // sent every frame because the AudioManager is created after this object's Awake
+        AudioManager.SetMenuOpen(currentScreen != ScreenState.Playing);
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (currentScreen == ScreenState.Playing)
@@ -51,13 +66,28 @@ public class PenguinMenuController : MonoBehaviour
             {
                 ApplyScreenState(settingsReturnScreen);
             }
+            else if (currentScreen == ScreenState.Shop)
+            {
+                ApplyScreenState(shopReturnScreen);
+            }
         }
+    }
+
+    private static bool ClickButton(string text, GUIStyle style, params GUILayoutOption[] options)
+    {
+        bool pressed = GUILayout.Button(text, style, options);
+        if (pressed)
+        {
+            AudioManager.PlaySfx("ui_click");
+        }
+        return pressed;
     }
 
     public void ShowWin()
     {
         if (currentScreen == ScreenState.Playing)
         {
+            AudioManager.PlayStinger("win");
             ApplyScreenState(ScreenState.Win);
         }
     }
@@ -66,6 +96,7 @@ public class PenguinMenuController : MonoBehaviour
     {
         if (currentScreen == ScreenState.Playing)
         {
+            AudioManager.PlayStinger("lose");
             ApplyScreenState(ScreenState.Lose);
         }
     }
@@ -102,6 +133,9 @@ public class PenguinMenuController : MonoBehaviour
             case ScreenState.Lose:
                 DrawEndMenu(false);
                 break;
+            case ScreenState.Shop:
+                DrawShop();
+                break;
         }
         GUILayout.EndArea();
     }
@@ -111,12 +145,12 @@ public class PenguinMenuController : MonoBehaviour
         GUILayout.Label("RTX PENGUINS", titleStyle);
         GUILayout.Label("LABYRINTH ASCENT", subtitleStyle);
         GUILayout.FlexibleSpace();
-        if (GUILayout.Button("BEGIN ASCENT", buttonStyle, GUILayout.Height(58f)))
+        if (ClickButton("BEGIN ASCENT", buttonStyle, GUILayout.Height(58f)))
         {
             ApplyScreenState(ScreenState.Playing);
         }
         GUILayout.Space(14f);
-        if (GUILayout.Button("SETTINGS", buttonStyle, GUILayout.Height(58f)))
+        if (ClickButton("SETTINGS", buttonStyle, GUILayout.Height(58f)))
         {
             OpenSettings(ScreenState.Start);
         }
@@ -129,17 +163,17 @@ public class PenguinMenuController : MonoBehaviour
         GUILayout.Label("PAUSED", titleStyle);
         GUILayout.Label("THE LABYRINTH WAITS", subtitleStyle);
         GUILayout.FlexibleSpace();
-        if (GUILayout.Button("RESUME", buttonStyle, GUILayout.Height(58f)))
+        if (ClickButton("RESUME", buttonStyle, GUILayout.Height(58f)))
         {
             ApplyScreenState(ScreenState.Playing);
         }
         GUILayout.Space(14f);
-        if (GUILayout.Button("SETTINGS", buttonStyle, GUILayout.Height(58f)))
+        if (ClickButton("SETTINGS", buttonStyle, GUILayout.Height(58f)))
         {
             OpenSettings(ScreenState.Paused);
         }
         GUILayout.Space(14f);
-        if (GUILayout.Button("RESTART LEVEL", buttonStyle, GUILayout.Height(58f)))
+        if (ClickButton("RESTART LEVEL", buttonStyle, GUILayout.Height(58f)))
         {
             ReloadLevel();
         }
@@ -166,14 +200,14 @@ public class PenguinMenuController : MonoBehaviour
         string qualityName = QualitySettings.names.Length > 0
             ? QualitySettings.names[QualitySettings.GetQualityLevel()]
             : "DEFAULT";
-        if (GUILayout.Button($"QUALITY:  {qualityName.ToUpperInvariant()}", buttonStyle, GUILayout.Height(52f)))
+        if (ClickButton($"QUALITY:  {qualityName.ToUpperInvariant()}", buttonStyle, GUILayout.Height(52f)))
         {
             int count = Mathf.Max(1, QualitySettings.names.Length);
             QualitySettings.SetQualityLevel((QualitySettings.GetQualityLevel() + 1) % count, true);
         }
 
         GUILayout.FlexibleSpace();
-        if (GUILayout.Button("BACK", buttonStyle, GUILayout.Height(58f)))
+        if (ClickButton("BACK", buttonStyle, GUILayout.Height(58f)))
         {
             ApplyScreenState(settingsReturnScreen);
         }
@@ -191,14 +225,21 @@ public class PenguinMenuController : MonoBehaviour
 
         if (won)
         {
-            if (GUILayout.Button("PLAY AGAIN", buttonStyle, GUILayout.Height(60f)))
+            if (GUILayout.Button("OPEN SHOP", buttonStyle, GUILayout.Height(50f)))
+            {
+                OpenShop();
+            }
+
+            GUILayout.Space(10f);
+
+            if (ClickButton("PLAY AGAIN", buttonStyle, GUILayout.Height(60f)))
             {
                 ReloadLevel();
             }
 
             GUILayout.Space(10f);
 
-            if (GUILayout.Button("CONTINUE WITH DASH", buttonStyle, GUILayout.Height(50f)))
+            if (ClickButton("CONTINUE WITH DASH", buttonStyle, GUILayout.Height(50f)))
             {
                 ContinueLevel();
             }
@@ -206,13 +247,53 @@ public class PenguinMenuController : MonoBehaviour
         else
         {
             // close menu and unpause to continue from checkpoint
-            if (GUILayout.Button("RETRY (CHECKPOINT)", buttonStyle, GUILayout.Height(60f)))
+            if (ClickButton("RETRY (CHECKPOINT)", buttonStyle, GUILayout.Height(60f)))
             {
                 ApplyScreenState(ScreenState.Playing);
             }
         }
         
         GUILayout.FlexibleSpace();
+    }
+
+    private void DrawShop()
+    {
+        GUILayout.Label("EXPEDITION SHOP", titleStyle);
+        GUILayout.Label("SPEND YOUR COLLECTED COINS", subtitleStyle);
+        GUILayout.Space(24f);
+        GUILayout.Label($"COINS: {(shopInventory != null ? shopInventory.coins : 0)}", labelStyle);
+        GUILayout.Space(16f);
+        GUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        if (jumpPotionIcon != null)
+        {
+            Rect iconRect = GUILayoutUtility.GetRect(22.5f, 31.5f, GUILayout.ExpandWidth(false));
+            Rect iconUv = new Rect(3f / 16f, 1f / 16f, 10f / 16f, 14f / 16f);
+            GUI.DrawTextureWithTexCoords(iconRect, jumpPotionIcon.texture, iconUv, true);
+        }
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+        GUILayout.Label("JUMP BOOST POTION", subtitleStyle);
+        float duration = shopInventory != null ? shopInventory.GetComponent<JumpBoost>().duration : 10f;
+        GUILayout.Label($"Boosts jump height for {duration:0.#} seconds.", labelStyle);
+        GUILayout.Space(8f);
+
+        if (GUILayout.Button($"BUY  -  {JumpPotionPrice} COINS", buttonStyle, GUILayout.Height(58f)))
+        {
+            BuyJumpPotion();
+        }
+
+        if (!string.IsNullOrEmpty(shopMessage))
+        {
+            GUILayout.Space(8f);
+            GUILayout.Label(shopMessage, labelStyle);
+        }
+
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button("BACK TO RESULTS", buttonStyle, GUILayout.Height(54f)))
+        {
+            ApplyScreenState(shopReturnScreen);
+        }
     }
 
     private void DrawHud()
@@ -225,6 +306,49 @@ public class PenguinMenuController : MonoBehaviour
     {
         settingsReturnScreen = returnScreen;
         ApplyScreenState(ScreenState.Settings);
+    }
+
+    private void OpenShop()
+    {
+        if (currentScreen != ScreenState.Win)
+        {
+            return;
+        }
+
+        shopReturnScreen = currentScreen;
+        shopInventory = FindFirstObjectByType<Inventory>();
+        shopMessage = "";
+        ApplyScreenState(ScreenState.Shop);
+    }
+
+    private void BuyJumpPotion()
+    {
+        if (shopInventory == null)
+        {
+            shopMessage = "INVENTORY IS UNAVAILABLE.";
+            return;
+        }
+
+        InventorySlot potion = new InventorySlot
+        {
+            itemName = "Jump Boost Potion",
+            icon = Resources.Load<Sprite>("Inventory/JumpPotionIcon"),
+            isConsumable = true,
+            consumable = ConsumableType.JumpBoost
+        };
+
+        if (shopInventory.TryPurchase(potion, JumpPotionPrice))
+        {
+            shopMessage = "JUMP BOOST POTION PURCHASED!";
+        }
+        else if (shopInventory.coins < JumpPotionPrice)
+        {
+            shopMessage = "NOT ENOUGH COINS.";
+        }
+        else
+        {
+            shopMessage = "INVENTORY FULL.";
+        }
     }
 
     private void ReloadLevel()
