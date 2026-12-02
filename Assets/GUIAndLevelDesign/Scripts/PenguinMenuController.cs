@@ -13,6 +13,7 @@ public class PenguinMenuController : MonoBehaviour
         Paused,
         Win,
         Lose,
+        PermaLose,
         Shop
     }
     [SerializeField] private ScreenState currentScreen = ScreenState.Start;
@@ -101,6 +102,15 @@ public class PenguinMenuController : MonoBehaviour
         }
     }
 
+    public void ShowPermanentLose()
+    {
+        if (currentScreen == ScreenState.Playing)
+        {
+            AudioManager.PlayStinger("lose");
+            ApplyScreenState(ScreenState.PermaLose);
+        }
+    }
+
     private void OnGUI()
     {
         BuildStyles();
@@ -132,6 +142,9 @@ public class PenguinMenuController : MonoBehaviour
                 break;
             case ScreenState.Lose:
                 DrawEndMenu(false);
+                break;
+            case ScreenState.PermaLose:
+                DrawPermaLoseMenu();
                 break;
             case ScreenState.Shop:
                 DrawShop();
@@ -255,6 +268,23 @@ public class PenguinMenuController : MonoBehaviour
         
         GUILayout.FlexibleSpace();
     }
+    private void DrawPermaLoseMenu()
+    {
+        GUILayout.Label("EXPEDITION LOST", titleStyle);
+        GUILayout.Label("THE LABYRINTH CLAIMS ANOTHER", subtitleStyle);
+        GUILayout.Space(30f);
+        GUILayout.FlexibleSpace();
+        GUILayout.Label("This attempt was ended prematurely.", labelStyle);
+        GUILayout.Space(30f);
+
+        // close menu and unpause to continue from checkpoint
+        if (ClickButton("RETRY LEVEL", buttonStyle, GUILayout.Height(60f)))
+        {
+            ReloadLevel();
+        }
+        
+        GUILayout.FlexibleSpace();
+    }
 
     private void DrawShop()
     {
@@ -351,7 +381,7 @@ public class PenguinMenuController : MonoBehaviour
         }
     }
 
-    private void ReloadLevel()
+    public void ReloadLevel()
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

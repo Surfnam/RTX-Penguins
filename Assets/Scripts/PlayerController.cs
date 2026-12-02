@@ -60,7 +60,7 @@ public class PlayerController : MonoBehaviour
         startPoint = transform.position;
         currentCheckpoint = transform.position;
         currHearts = maxHearts;
-        OnPlayerHealthChanged.Invoke(currHearts);
+        OnPlayerHealthChanged?.Invoke(currHearts);
     }
 
     // Update is called once per frame
@@ -218,7 +218,7 @@ public class PlayerController : MonoBehaviour
     {
         // decrement curr player health on death
         currHearts--;
-        OnPlayerHealthChanged.Invoke(currHearts);
+        OnPlayerHealthChanged?.Invoke(currHearts);
 
         AudioManager.PlaySfx("death");
 
@@ -241,7 +241,15 @@ public class PlayerController : MonoBehaviour
             OnPlayerRespawn?.Invoke();
         } else
         {
-            RestartLevel();
+            PenguinMenuController menuController = FindFirstObjectByType<PenguinMenuController>();
+            if (menuController != null)
+            {
+                menuController.ShowPermanentLose();
+            } else
+            {
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }
+            
         }
     }
 
