@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
@@ -31,6 +32,11 @@ public class PlayerController : MonoBehaviour
     private float dashTimer = 0f;
     private float nextDashTime = 0f;
 
+    [Header("Player Health")]
+    public int maxHearts = 3;
+    public int currHearts;
+    public event Action<int> OnPlayerHealthChanged;
+
     // event actions
     public event Action OnPlayerDeath;
     public event Action OnPlayerRespawn;
@@ -44,6 +50,7 @@ public class PlayerController : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
+
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -52,6 +59,8 @@ public class PlayerController : MonoBehaviour
         // save starting point and checkpoint
         startPoint = transform.position;
         currentCheckpoint = transform.position;
+        currHearts = maxHearts;
+        OnPlayerHealthChanged.Invoke(currHearts);
     }
 
     // Update is called once per frame
@@ -207,22 +216,38 @@ public class PlayerController : MonoBehaviour
 
     public void Die()
     {
+        // decrement curr player health on death
+        currHearts--;
+        OnPlayerHealthChanged.Invoke(currHearts);
+
         AudioManager.PlaySfx("death");
 
         // trigger death event so inventory drops coins
         OnPlayerDeath?.Invoke();
 
-        // need to disable controller before teleporting
-        controller.enabled = false;
-        transform.position = currentCheckpoint;
-        controller.enabled = true;
+        // teleport back to checkpoint iff currHearts > 0
+        if (currHearts > 0)
+        {
+            // need to disable controller before teleporting
+            controller.enabled = false;
+            transform.position = currentCheckpoint;
+            controller.enabled = true;
 
-        // drop the fall speed so respawning does not play a landing sound or carry momentum
-        velocity = Vector3.zero;
-        wasGrounded = true;
+            // drop the fall speed so respawning does not play a landing sound or carry momentum
+            velocity = Vector3.zero;
+            wasGrounded = true;
 
-        // fire respawn event
-        OnPlayerRespawn?.Invoke();
+             // fire respawn event
+            OnPlayerRespawn?.Invoke();
+        } else
+        {
+            RestartLevel();
+        }
+    }
+
+    public void RestartLevel()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void ResetPosition()
