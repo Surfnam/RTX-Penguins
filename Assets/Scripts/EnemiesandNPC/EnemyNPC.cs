@@ -17,7 +17,7 @@ public class EnemyNPC : MonoBehaviour
     public float captureDistance = 1f;
 
     [Header("Health")]
-    public int maxHearts = 3;
+    public int maxHearts = 1;
     public int currHearts;
 
     private bool bouncing = false;
@@ -120,12 +120,15 @@ public class EnemyNPC : MonoBehaviour
 
     void CheckItemHit(GameObject hitObject)
     {
-        currHearts--;
-
-        if (currHearts < 0)
+        if (hitObject.CompareTag("WeaponItem"))
         {
-            AudioManager.SetDanger(this, false);
-            Destroy(gameObject);
+            currHearts--;
+
+            if (currHearts < 0)
+            {
+                AudioManager.SetDanger(this, false);
+                Destroy(gameObject);
+            }
         }
     }
 }
