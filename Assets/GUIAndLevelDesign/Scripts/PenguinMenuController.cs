@@ -28,6 +28,11 @@ public class PenguinMenuController : MonoBehaviour
     private Sprite jumpPotionIcon;
     private string shopMessage = "";
 
+    private string pickupMessage = "";
+    private float pickupMessageTimer = 0f;
+    private bool hasShownJumpPotion = false;
+    private const float PickupMessageDuration = 3.5f;
+
     public ScreenState CurrentScreen => currentScreen;
     public bool IsGameplayActive => currentScreen == ScreenState.Playing;
 
@@ -49,6 +54,11 @@ public class PenguinMenuController : MonoBehaviour
 
     private void Update()
     {
+        if (pickupMessageTimer > 0f)
+        {
+            pickupMessageTimer -= Time.unscaledDeltaTime;
+        }
+
         // sent every frame because the AudioManager is created after this object's Awake
         AudioManager.SetMenuOpen(currentScreen != ScreenState.Playing);
 
@@ -98,6 +108,21 @@ public class PenguinMenuController : MonoBehaviour
         {
             AudioManager.PlayStinger("lose");
             ApplyScreenState(ScreenState.Lose);
+        }
+    }
+
+    public void ShowPickupMessage(string message)
+    {
+        pickupMessage = message;
+        pickupMessageTimer = PickupMessageDuration;
+    }
+
+    public void NotifyJumpPotionPickup()
+    { 
+        if (!hasShownJumpPotion)
+        {
+            hasShownJumpPotion = true;
+            ShowPickupMessage("JUMP POTION ACQUIRED! USE IT TO BOOST YOUR JUMP HEIGHT");
         }
     }
 
@@ -300,6 +325,18 @@ public class PenguinMenuController : MonoBehaviour
     {
         GUI.Label(new Rect(24f, 18f, 460f, 36f), "FLOOR 01  •  FIND THE FOUR PIECE MARKERS", labelStyle);
         GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
+
+        if (pickupMessageTimer > 0f)
+        {
+            float bannerWidth = 640f;
+            float bannerHeight = 50f;
+            float bannerX = (Screen.width - bannerWidth) * 0.5f;
+            float bannerY = 64f;
+
+            Rect bannerRect = new Rect(bannerX, bannerY, bannerWidth, bannerHeight);
+            GUI.Box(bannerRect, GUIContent.none, panelStyle);
+            GUI.Label(bannerRect, pickupMessage, labelStyle);
+        }
     }
 
     private void OpenSettings(ScreenState returnScreen)
