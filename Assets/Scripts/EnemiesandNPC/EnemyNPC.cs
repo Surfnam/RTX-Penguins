@@ -124,7 +124,7 @@ public class EnemyNPC : MonoBehaviour
         {
             currHearts--;
 
-            if (currHearts < 0)
+            if (currHearts <= 0)
             {
                 AudioManager.SetDanger(this, false);
                 Destroy(gameObject);
