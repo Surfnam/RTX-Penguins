@@ -28,6 +28,7 @@ public class PenguinMenuController : MonoBehaviour
     private Inventory shopInventory;
     private Sprite jumpPotionIcon;
     private string shopMessage = "";
+    private PlayerController cachedPlayer;
 
     public ScreenState CurrentScreen => currentScreen;
     public bool IsGameplayActive => currentScreen == ScreenState.Playing;
@@ -328,7 +329,17 @@ public class PenguinMenuController : MonoBehaviour
 
     private void DrawHud()
     {
+        if (cachedPlayer == null)
+        {
+            cachedPlayer = FindFirstObjectByType<PlayerController>();
+        }
+
         GUI.Label(new Rect(24f, 18f, 460f, 36f), "FLOOR 01  •  FIND THE FOUR PIECE MARKERS", labelStyle);
+
+        int hearts = cachedPlayer != null ? cachedPlayer.currHearts : 3;
+        string heartString = "HEALTH: " + new string('♥', Mathf.Max(0, hearts));
+        
+        GUI.Label(new Rect(24f, 54f, 200f, 30f), heartString, labelStyle);
         GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
     }
 
