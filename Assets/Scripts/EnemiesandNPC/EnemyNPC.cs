@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -15,11 +16,16 @@ public class EnemyNPC : MonoBehaviour
     public float bounceDistance = 2f;
     public float captureDistance = 1f;
 
+    [Header("Health")]
+    public int maxHearts = 3;
+    public int currHearts;
+
     private bool bouncing = false;
 
     void Start()
     {
         navMeshAgent = GetComponent<NavMeshAgent>();
+        currHearts = maxHearts;
     }
 
     void Update()
@@ -105,5 +111,21 @@ public class EnemyNPC : MonoBehaviour
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireCube(areaCenter, areaSize);
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        CheckItemHit(collision.gameObject);
+    }
+
+    void CheckItemHit(GameObject hitObject)
+    {
+        currHearts--;
+
+        if (currHearts < 0)
+        {
+            AudioManager.SetDanger(this, false);
+            Destroy(gameObject);
+        }
     }
 }
