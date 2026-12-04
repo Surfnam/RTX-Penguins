@@ -12,6 +12,15 @@ public class Turret : MonoBehaviour
 
     private float shootTimer = 0f;
 
+    [Header("Health")]
+    public int maxHearts = 1;
+    public int currHearts;
+
+    void Start()
+    {
+        currHearts = maxHearts;
+    }
+
     void Update()
     {
         float distance = Vector3.Distance(transform.position, player.transform.position);
@@ -68,5 +77,24 @@ public class Turret : MonoBehaviour
         turretBall.speed = ballSpeed;
         turretBall.maxDistance = maxDistance;
         turretBall.damage = damage;
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        CheckItemHit(collision.gameObject);
+    }
+
+    void CheckItemHit(GameObject hitObject)
+    {
+        if (hitObject.CompareTag("WeaponItem"))
+        {
+            currHearts--;
+
+            if (currHearts <= 0)
+            {
+                AudioManager.SetDanger(this, false);
+                Destroy(gameObject);
+            }
+        }
     }
 }
