@@ -33,6 +33,7 @@ public class PenguinMenuController : MonoBehaviour
     private string pickupMessage = "";
     private float pickupMessageTimer = 0f;
     private bool hasShownJumpPotion = false;
+    private bool hasShownHealthPotion = false;
     private const float PickupMessageDuration = 3.5f;
 
     public ScreenState CurrentScreen => currentScreen;
@@ -134,6 +135,15 @@ public class PenguinMenuController : MonoBehaviour
         {
             hasShownJumpPotion = true;
             ShowPickupMessage("JUMP POTION ACQUIRED! USE IT TO BOOST YOUR JUMP HEIGHT");
+        }
+    }
+
+    public void NotifyHealthPotionPickup()
+    {
+        if (!hasShownHealthPotion)
+        {
+            hasShownHealthPotion = true;
+            ShowPickupMessage("HEALTH POTION ACQUIRED! USE IT TO HEAL 1 HEART");
         }
     }
 

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum PickupKind { Coin, Consumable, Item }
+public enum PickupKind { Coin, Consumable, Item, MaxHeartUpgrade }
 
 public class Pickup : MonoBehaviour
 {
@@ -66,6 +66,15 @@ public class Pickup : MonoBehaviour
         {
             inventory.AddCoins(amount);
             AudioManager.PlaySfx("coin");
+        }
+        else if (kind == PickupKind.MaxHeartUpgrade)
+        {
+            PlayerController player = inventory.GetComponent<PlayerController>();
+
+            player?.IncreaseMaxHearts();
+            
+            AudioManager.PlaySfx("pickup");
+            FindFirstObjectByType<PenguinMenuController>()?.ShowPickupMessage("MAX HEARTS INCREASED!");
         }
         else if (!inventory.TryAdd(ToSlot()))
         {

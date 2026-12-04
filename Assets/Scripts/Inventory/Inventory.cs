@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum ConsumableType { JumpBoost }
+public enum ConsumableType { JumpBoost, HealthPotion }
 
 public class InventorySlot
 {
@@ -187,6 +187,9 @@ public class Inventory : MonoBehaviour
         if (incoming.isConsumable && incoming.consumable == ConsumableType.JumpBoost && menu != null)
         {
             menu.NotifyJumpPotionPickup();
+        } else if (incoming.isConsumable && incoming.consumable == ConsumableType.HealthPotion && menu != null)
+        {
+            menu.NotifyHealthPotionPickup();
         }
     }
 
@@ -219,7 +222,10 @@ public class Inventory : MonoBehaviour
 
         if (slot.isConsumable)
         {
-            ApplyConsumable(slot.consumable);
+            if (!ApplyConsumable(slot.consumable))
+            {
+                return false;
+            }
             AudioManager.PlaySfx("potion");
             slot.count--;
         }
@@ -237,13 +243,25 @@ public class Inventory : MonoBehaviour
         return true;
     }
 
-    private void ApplyConsumable(ConsumableType type)
+    private bool ApplyConsumable(ConsumableType type)
     {
         switch (type)
         {
             case ConsumableType.JumpBoost:
                 GetComponent<JumpBoost>().Activate();
-                break;
+                return true;
+            case ConsumableType.HealthPotion:
+                PlayerController player = GetComponent<PlayerController>();
+                if (player?.Heal(1) == true)
+                {
+                    menu?.ShowPickupMessage("RESTORED 1 HEART!");
+                    return true;
+                } else
+                {
+                    menu?.ShowPickupMessage("ALREADY AT FULL HEALTH!");
+                    return false;
+                }
         }
+        return false;
     }
 }

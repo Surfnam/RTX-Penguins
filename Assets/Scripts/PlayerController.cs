@@ -253,9 +253,24 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    public void RestartLevel()
+    public bool Heal(int amount = 1)
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        if (currHearts >= maxHearts)
+        {
+            return false;
+        }
+
+        currHearts += amount;
+        OnPlayerHealthChanged?.Invoke(currHearts);
+        return true;
+    }
+
+    public void IncreaseMaxHearts()
+    {
+        maxHearts += 1;
+        currHearts += 1;
+        OnPlayerHealthChanged?.Invoke(currHearts);
+
     }
 
     public void ResetPosition()
