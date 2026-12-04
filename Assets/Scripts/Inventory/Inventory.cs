@@ -183,6 +183,11 @@ public class Inventory : MonoBehaviour
         {
             slots[index].count += incoming.count;
         }
+
+        if (incoming.isConsumable && incoming.consumable == ConsumableType.JumpBoost && menu != null)
+        {
+            menu.NotifyJumpPotionPickup();
+        }
     }
 
     // Consumables of the same type stack, items always take their own slot.
