@@ -11,6 +11,7 @@ public class Turret : MonoBehaviour
     public float damage = 10f;
 
     private float shootTimer = 0f;
+    private Invisibility playerInvisibility;
 
     [Header("Health")]
     public int maxHearts = 1;
@@ -19,14 +20,31 @@ public class Turret : MonoBehaviour
     void Start()
     {
         currHearts = maxHearts;
+
+        if (player != null)
+        {
+            playerInvisibility = player.GetComponent<Invisibility>();
+        }
     }
 
     void Update()
     {
+        if (player == null)
+        {
+            AudioManager.SetDanger(this, false);
+            return;
+        }
+        
+        if (playerInvisibility == null)
+        {
+            playerInvisibility = player.GetComponent<Invisibility>();
+        }
+        
+        bool isInvisible = playerInvisibility != null && playerInvisibility.IsInvisible;
         float distance = Vector3.Distance(transform.position, player.transform.position);
         bool inSight = false;
 
-        if (distance <= maxDistance)
+        if (!isInvisible && distance <= maxDistance)
         {
             Vector3 direction = player.transform.position - transform.position;
             

@@ -6,6 +6,7 @@ using UnityEngine.AI;
 public class EnemyNPC : MonoBehaviour
 {
     private NavMeshAgent navMeshAgent;
+    private Invisibility playerInvisibility;
 
     public GameObject player;
 
@@ -26,13 +27,22 @@ public class EnemyNPC : MonoBehaviour
     {
         navMeshAgent = GetComponent<NavMeshAgent>();
         currHearts = maxHearts;
+
+        if (player != null)
+        {
+            playerInvisibility = player.GetComponent<Invisibility>();
+        }
     }
 
     void Update()
     {
+        if (playerInvisibility == null && player != null)
+        {
+            playerInvisibility = player.GetComponent<Invisibility>();
+        }
+        bool isInvisible = playerInvisibility != null && playerInvisibility.IsInvisible;
         // the enemy chases while the player is in its area, so that is when music turns tense
-        AudioManager.SetDanger(this, playerInArea());
-
+        AudioManager.SetDanger(this, playerInArea() && !isInvisible);
         if (bouncing)
         {
             if (!navMeshAgent.pathPending && navMeshAgent.remainingDistance <= navMeshAgent.stoppingDistance)
@@ -40,7 +50,7 @@ public class EnemyNPC : MonoBehaviour
                 bouncing = false;
             }
         }
-        else if (playerInArea())
+        else if (playerInArea() && !isInvisible)
         {
             Vector3 destination = player.transform.position;
             destination = keepInArea(destination);

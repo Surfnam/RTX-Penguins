@@ -1,7 +1,8 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
-public enum ConsumableType { JumpBoost }
+public enum ConsumableType { JumpBoost, HealthPotion, Invisibility }
 
 public class InventorySlot
 {
@@ -16,6 +17,7 @@ public class InventorySlot
 
 // Lives on the player, so everything here is kept through death and respawn.
 [RequireComponent(typeof(JumpBoost))]
+[RequireComponent(typeof(Invisibility))]
 public class Inventory : MonoBehaviour
 {
     public const int SlotCount = 5;
@@ -184,9 +186,20 @@ public class Inventory : MonoBehaviour
             slots[index].count += incoming.count;
         }
 
-        if (incoming.isConsumable && incoming.consumable == ConsumableType.JumpBoost && menu != null)
+        if (menu != null && incoming.isConsumable)
         {
-            menu.NotifyJumpPotionPickup();
+            switch(incoming.consumable)
+            {
+                case ConsumableType.JumpBoost:
+                    menu.NotifyJumpPotionPickup();
+                    break;
+                case ConsumableType.HealthPotion:
+                    menu.NotifyHealthPotionPickup();
+                    break;
+                case ConsumableType.Invisibility:
+                    menu.NotifyInvisPotionPickup();
+                    break;
+            }
         }
     }
 
@@ -219,7 +232,10 @@ public class Inventory : MonoBehaviour
 
         if (slot.isConsumable)
         {
-            ApplyConsumable(slot.consumable);
+            if (!ApplyConsumable(slot.consumable))
+            {
+                return false;
+            }
             AudioManager.PlaySfx("potion");
             slot.count--;
         }
@@ -237,13 +253,28 @@ public class Inventory : MonoBehaviour
         return true;
     }
 
-    private void ApplyConsumable(ConsumableType type)
+    private bool ApplyConsumable(ConsumableType type)
     {
         switch (type)
         {
             case ConsumableType.JumpBoost:
                 GetComponent<JumpBoost>().Activate();
-                break;
+                return true;
+            case ConsumableType.HealthPotion:
+                PlayerController player = GetComponent<PlayerController>();
+                if (player?.Heal(1) == true)
+                {
+                    menu?.ShowPickupMessage("RESTORED 1 HEART!");
+                    return true;
+                } else
+                {
+                    menu?.ShowPickupMessage("ALREADY AT FULL HEALTH!");
+                    return false;
+                }
+            case ConsumableType.Invisibility:
+                GetComponent<Invisibility>().Activate();
+                return true;
         }
+        return false;
     }
 }
