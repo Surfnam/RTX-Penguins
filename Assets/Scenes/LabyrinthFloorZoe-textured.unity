@@ -4118,7 +4118,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7757281365712065256, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -30.158937
+      value: -32.5
       objectReference: {fileID: 0}
     - target: {fileID: 7757281365712065256, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
       propertyPath: m_LocalPosition.y
@@ -4126,7 +4126,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7757281365712065256, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -16.993061
+      value: -13.9
       objectReference: {fileID: 0}
     - target: {fileID: 7757281365712065256, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4488,8 +4488,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentScreen: 0
-  playerPieces: {fileID: 1899046395}
-  exitPortal: {fileID: 626811705}
 --- !u!4 &730107659
 Transform:
   m_ObjectHideFlags: 0
@@ -8912,15 +8910,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8725354394274612330, guid: eea323b16967e419bbd9fa3720f16670, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -12.2094
+      value: -12.91
       objectReference: {fileID: 0}
     - target: {fileID: 8725354394274612330, guid: eea323b16967e419bbd9fa3720f16670, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.2915
+      value: 2.76
       objectReference: {fileID: 0}
     - target: {fileID: 8725354394274612330, guid: eea323b16967e419bbd9fa3720f16670, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 13.3577
+      value: 13.4
       objectReference: {fileID: 0}
     - target: {fileID: 8725354394274612330, guid: eea323b16967e419bbd9fa3720f16670, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8973,6 +8971,7 @@ GameObject:
   - component: {fileID: 1899046392}
   - component: {fileID: 1899046395}
   - component: {fileID: 1899046396}
+  - component: {fileID: 1899046397}
   m_Layer: 0
   m_Name: PlayerObject (Sarv Controller Reference)
   m_TagString: Player
@@ -9098,6 +9097,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 84569977566ef4a47a9cad5f9c67aac7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  exitPortal: {fileID: 626811705}
 --- !u!114 &1899046393
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9170,6 +9170,21 @@ MonoBehaviour:
   startPoint: {x: 0, y: 0, z: 0}
   killZThreshold: -15
   isInDialogue: 0
+--- !u!114 &1899046397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1899046386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c992ad20362e444d2b8514946eb33c30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  duration: 10
+  flickerInterval: 0.08
+  invisibilityEffect: {fileID: 0}
 --- !u!1 &1910815644
 GameObject:
   m_ObjectHideFlags: 0
@@ -10436,8 +10451,20 @@ PrefabInstance:
       value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 2181571023260753269, guid: b34e28764859a45ec9af16d7d3a49771, type: 3}
+      propertyPath: maxWaitTime
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2181571023260753269, guid: b34e28764859a45ec9af16d7d3a49771, type: 3}
+      propertyPath: minWaitTime
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2181571023260753269, guid: b34e28764859a45ec9af16d7d3a49771, type: 3}
       propertyPath: captureDistance
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2181571023260753269, guid: b34e28764859a45ec9af16d7d3a49771, type: 3}
+      propertyPath: detectionDistance
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 7295960915122775982, guid: b34e28764859a45ec9af16d7d3a49771, type: 3}
       propertyPath: m_Name

@@ -47,6 +47,9 @@ public class InventoryHUD : MonoBehaviour
     private Transform canvas;
     private readonly SlotView[] slotViews = new SlotView[Inventory.SlotCount];
     private Text coinsText;
+    private Text puzzlePiecesText;
+    private PlayerPuzzlePiece playerPieces;
+    public MenuStateTrigger exitPortal;
     private GameObject boostBar;
     private RectTransform boostFill;
     private Text boostTime;
@@ -61,7 +64,7 @@ public class InventoryHUD : MonoBehaviour
         inventory = GetComponent<Inventory>();
         jumpBoost = GetComponent<JumpBoost>();
         player = GetComponent<PlayerController>();
-
+        playerPieces = GetComponent<PlayerPuzzlePiece>();
         font = Resources.Load<Font>("Inventory/Silkscreen");
         heartFullSprite = Resources.Load<Sprite>("Inventory/HeartFullIcon");
         heartEmptySprite = Resources.Load<Sprite>("Inventory/HeartEmptyIcon");
@@ -85,6 +88,7 @@ public class InventoryHUD : MonoBehaviour
         UpdateBoost();
         UpdatePrompt();
         UpdateHearts();
+        UpdatePuzzlePieces();
     }
 
     private void Refresh()
@@ -199,6 +203,7 @@ public class InventoryHUD : MonoBehaviour
         BuildBoostBar();
         BuildPrompt();
         BuildObj();
+        BuildPuzzlePieces();
         BuildHearts();
 
         Text hint = MakeText("Hint", canvas, 16, HintColor, TextAnchor.LowerRight);
@@ -218,11 +223,17 @@ public class InventoryHUD : MonoBehaviour
         label.text = "FLOOR 01  •  FIND THE FOUR PIECE MARKERS";
     }
 
+    private void BuildPuzzlePieces()
+    {
+        puzzlePiecesText = MakeText("PuzzlePieces", canvas, 18, TextColor, TextAnchor.MiddleLeft);
+        Place(puzzlePiecesText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -48f), new Vector2(400f, 24f));
+    }
+
     private void BuildHearts()
     {
         Image border = MakeImage("Health", canvas, LineColor);
         heartsPanel = border.rectTransform;
-        Place(heartsPanel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -62f), new Vector2(130f, 62f));
+        Place(heartsPanel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -82f), new Vector2(130f, 62f));
 
         Image background = MakeImage("Background", heartsPanel, PanelColor);
         Fill(background.rectTransform, 2f);
@@ -254,6 +265,30 @@ public class InventoryHUD : MonoBehaviour
             heartImages[i].sprite = i < curr ? heartFullSprite : heartEmptySprite;
         }
     }
+
+    private void UpdatePuzzlePieces()
+    {
+        if (playerPieces == null || exitPortal == null)
+        {
+            puzzlePiecesText.gameObject.SetActive(false);
+            return;
+        }
+
+        puzzlePiecesText.gameObject.SetActive(true);
+        int collectedPieces = playerPieces.GetPieceCount();
+        int totalPieces = exitPortal.requiredPieces;
+        puzzlePiecesText.text = $"PUZZLE PIECES: {collectedPieces} / {totalPieces}";
+
+        if (collectedPieces >= totalPieces)
+        {
+            puzzlePiecesText.color = Color.green;
+        }
+        else
+        {
+            puzzlePiecesText.color = TextColor;
+        }
+    }
+
     private SlotView BuildSlot(int index, float x)
     {
         SlotView view = new SlotView();
