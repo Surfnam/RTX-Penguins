@@ -6,6 +6,8 @@ using UnityEngine.AI;
 public class EnemyNPC : MonoBehaviour
 {
     private NavMeshAgent navMeshAgent;
+    private Invisibility playerInvisibility;
+
     public GameObject player;
 
     [Header("Patrol Settings")]
@@ -41,9 +43,13 @@ public class EnemyNPC : MonoBehaviour
         navMeshAgent = GetComponent<NavMeshAgent>();
         areaCenter = transform.position;
         currHearts = maxHearts;
-
         navMeshAgent.speed = patrolSpeed;
         waitTime = Random.Range(minWaitTime, maxWaitTime);
+
+        if (player != null)
+        {
+            playerInvisibility = player.GetComponent<Invisibility>();
+        }
     }
 
     void Update()
@@ -55,8 +61,14 @@ public class EnemyNPC : MonoBehaviour
             return;
         }
 
+        if (playerInvisibility == null)
+        {
+            playerInvisibility = player.GetComponent<Invisibility>();
+        }
+
+        bool isInvisible = playerInvisibility != null && playerInvisibility.IsInvisible;
         float distance = Vector3.Distance(transform.position, player.transform.position);
-        bool playerNear = distance <= detectionDistance;
+        bool playerNear = distance <= detectionDistance && !isInvisible;
 
         AudioManager.SetDanger(this, playerNear);
 
@@ -64,7 +76,7 @@ public class EnemyNPC : MonoBehaviour
         {
             if (!navMeshAgent.pathPending &&
                 (!navMeshAgent.hasPath ||
-                 navMeshAgent.remainingDistance <= navMeshAgent.stoppingDistance))
+                navMeshAgent.remainingDistance <= navMeshAgent.stoppingDistance))
             {
                 bouncing = false;
                 startWaiting();
@@ -72,8 +84,7 @@ public class EnemyNPC : MonoBehaviour
 
             return;
         }
-
-        if (playerNear)
+        else if (playerNear)
         {
             chasing = true;
             navMeshAgent.speed = chaseSpeed;
