@@ -38,6 +38,10 @@ public class PenguinMenuController : MonoBehaviour
     public ScreenState CurrentScreen => currentScreen;
     public bool IsGameplayActive => currentScreen == ScreenState.Playing;
 
+    [Header("Puzzle Piece HUD")]
+    public PlayerPuzzlePiece playerPieces;
+    public MenuStateTrigger exitPortal;
+
     private void Awake()
     {
         jumpPotionIcon = Resources.Load<Sprite>("Inventory/JumpPotionIcon");
@@ -47,6 +51,11 @@ public class PenguinMenuController : MonoBehaviour
         }
 
         ApplyScreenState(currentScreen);
+    }
+
+    private void QuitGame()
+    {
+        Application.Quit();
     }
 
     private void OnDestroy()
@@ -216,6 +225,11 @@ public class PenguinMenuController : MonoBehaviour
         {
             ReloadLevel();
         }
+        GUILayout.Space(14f);
+        if (GUILayout.Button("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
+        {
+            QuitGame();
+        }
         GUILayout.FlexibleSpace();
     }
 
@@ -366,6 +380,25 @@ public class PenguinMenuController : MonoBehaviour
         
         GUI.Label(new Rect(24f, 54f, 200f, 30f), heartString, labelStyle);
         GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
+
+        if (playerPieces != null && exitPortal != null)
+        {
+            int collectedPieces = playerPieces.GetPieceCount();
+            int totalPieces = exitPortal.requiredPieces;
+            Color originalColor = GUI.color;
+
+            if (collectedPieces >= totalPieces)
+            {
+                GUI.color = Color.green;
+            }
+
+            GUI.Label(
+                new Rect(24f, 85f, 240f, 35f),
+                $"PUZZLE PIECES: {collectedPieces} / {totalPieces}",
+                labelStyle
+            );
+            GUI.color = originalColor;
+        }
 
         if (pickupMessageTimer > 0f)
         {

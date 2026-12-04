@@ -1,3 +1,16 @@
+public class DialogueChoice
+{
+    public string playerResponse;
+    public string npcResponse;
+    public bool allowsReward;
+
+    public DialogueChoice(string playerResponse, string npcResponse, bool allowsReward)
+    {
+        this.playerResponse = playerResponse;
+        this.npcResponse = npcResponse;
+        this.allowsReward = allowsReward;
+    }
+}
 
 public static class NPCLore
 {
@@ -6,7 +19,7 @@ public static class NPCLore
         switch (number)
         {
             case 1:
-                return "Hi friend. It's a lovely day isn't it? I was just waddling around the glaciers when I noticed something strange over there. Things have been off recently... Some of my friends have been looking and acting differently. Can you check it out for me?";
+                return "Hi friend. It's a lovely day isn't it? I was just waddling around in front of my house here when I noticed something strange on the other side of the water. Things have been off recently... Some of my friends have been looking and acting differently. Can you check it out for me?";
 
             case 2:
                 return "AHH! Oh, it's you. I'm sorry to be rude, but you scared me a bit. The other day I went to Frenguin's house to have some fish with him, and something started shooting at me. Ever since then, I've been on edge. If you notice something strange, be careful, okay?";
@@ -33,5 +46,152 @@ public static class NPCLore
                 return GetDialogue(1);
         }
     }
+
+
+    public static DialogueChoice[] GetChoices(int number)
+    {
+        switch (number)
+        {
+            case 1:
+                return new DialogueChoice[]
+                {
+                    new DialogueChoice(
+                        "Of course! I'll see if I can find out what's happening.",
+                        "Thank you, friend! I knew I could count on you. Because you have been so kind, I want to tell you something that will help you. If you're looking for something important, don't forget to explore everywhere, even the water!",
+                        true),
+                    new DialogueChoice(
+                        "Have you noticed anything else unusual?",
+                        "Not much, unfortunately. Just keep an eye on our friends, okay? OH! I also think I noticed something floating and golden down there in the water.",
+                        true),
+                    new DialogueChoice(
+                        "Sounds like a you problem.",
+                        "Oh... I suppose I'll have to figure it out myself. You're a rude little guy aren't you? Good luck finding things you need without my help.",
+                        false)
+                };
+
+            case 2:
+                return new DialogueChoice[]
+                {
+                    new DialogueChoice(
+                        "I'm glad you're okay! I'll be careful.",
+                        "Thank you! I hope whatever happened to Frenguin can be fixed.",
+                        true),
+                    new DialogueChoice(
+                        "Was it one of those strange metal machines?",
+                        "I think so! I didn't stick around long enough to get a good look.",
+                        true),
+                    new DialogueChoice(
+                        "You're scared of everything, aren't you?",
+                        "Well, you try getting shot at on your way to eat fish!",
+                        false)
+                };
+
+            case 3:
+                return new DialogueChoice[]
+                {
+                    new DialogueChoice(
+                        "I'll be careful. You stay safe too!",
+                        "Thanks, dude. Hopefully our friends will be back to normal soon.",
+                        true),
+                    new DialogueChoice(
+                        "Do you think someone is controlling them?",
+                        "Maybe! They certainly don't seem to be acting like themselves.",
+                        true),
+                    new DialogueChoice(
+                        "Maybe they're just better penguins than you.",
+                        "Hey! That's not very nice, dude.",
+                        false)
+                };
+
+            case 4:
+                return new DialogueChoice[]
+                {
+                    new DialogueChoice(
+                        "I'll try to find out what Kenguin is doing.",
+                        "Please be careful. I don't think he's himself anymore.",
+                        true),
+                    new DialogueChoice(
+                        "Did you see what the machine was for?",
+                        "No, but it didn't look like anything a penguin would normally need.",
+                        true),
+                    new DialogueChoice(
+                        "You're probably imagining things.",
+                        "I know what I saw. Never mind, then.",
+                        false)
+                };
+
+            case 5:
+                return new DialogueChoice[]
+                {
+                    new DialogueChoice(
+                        "I'm sorry! I'll keep an eye out for your pebble.",
+                        "You would do that for me? That's very kind of you!",
+                        true),
+                    new DialogueChoice(
+                        "Where did you last see it?",
+                        "Somewhere near that horrible machine. I'm too scared to go back!",
+                        true),
+                    new DialogueChoice(
+                        "It's just a rock. Get over it.",
+                        "Just a rock?! You clearly don't understand penguins.",
+                        false)
+                };
+
+            case 6:
+                return new DialogueChoice[]
+                {
+                    new DialogueChoice(
+                        "I think you might be right about the machines.",
+                        "I'm glad someone else has noticed! We need to be careful.",
+                        true),
+                    new DialogueChoice(
+                        "Have you noticed any of the glaciers melting?",
+                        "Yes! Some of my favourite waddling spots have disappeared.",
+                        true),
+                    new DialogueChoice(
+                        "Who cares? I like the warmer weather.",
+                        "Well, some of us happen to like having ice to stand on.",
+                        false)
+                };
+
+            case 7:
+                return new DialogueChoice[]
+                {
+                    new DialogueChoice(
+                        "Good luck getting home! Please be careful.",
+                        "Thank you, dear friend. I hope you have a safe journey too.",
+                        true),
+                    new DialogueChoice(
+                        "Maybe there's another route across the ice.",
+                        "That's a good idea! I'll have a look around.",
+                        true),
+                    new DialogueChoice(
+                        "Sounds like you need to get better at jumping.",
+                        "Oh, dear. That wasn't particularly helpful.",
+                        false)
+                };
+
+            case 8:
+                return new DialogueChoice[]
+                {
+                    new DialogueChoice(
+                        "Don't worry. I'll try to find out what's happening.",
+                        "Oh, thank goodness! It's nice to know someone is trying to help.",
+                        true),
+                    new DialogueChoice(
+                        "Where have you seen the fire?",
+                        "Near some of those awful machines. Please watch your step!",
+                        true),
+                    new DialogueChoice(
+                        "You're being a bit dramatic.",
+                        "The ice is melting beneath our feet! How am I supposed to react?",
+                        false)
+                };
+
+            default:
+                return GetChoices(1);
+        }
+    }
+
 }
 

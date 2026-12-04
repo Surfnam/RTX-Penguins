@@ -1,4 +1,4 @@
-using System.Diagnostics;
+
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -6,42 +6,60 @@ using UnityEngine.AI;
 public class EnemyNPC : MonoBehaviour
 {
     private NavMeshAgent navMeshAgent;
-
     public GameObject player;
 
-    [Header("Movement Settings")]
+    [Header("Patrol Settings")]
     public Vector3 areaCenter;
     public Vector3 areaSize = new Vector3(10f, 5f, 10f);
+    public float patrolSpeed = 1.5f;
+    public float minWaitTime = 2f;
+    public float maxWaitTime = 5f;
+
+    [Header("Chase Settings")]
+    public float chaseSpeed = 3.5f;
+    public float detectionDistance = 6f;
 
     [Header("Attack Settings")]
     public float damage = 10f;
     public float bounceDistance = 2f;
-    public float captureDistance = 1f;
+    public float captureDistance = 2f;
+    public float attackCooldown = 2f;
 
     [Header("Health")]
     public int maxHearts = 1;
     public int currHearts;
 
     private bool bouncing = false;
+    private bool chasing = false;
+    private bool waiting = true;
+    private float waitTimer = 0f;
+    private float waitTime;
+    private float nextAttackTime = 0f;
 
     void Start()
     {
         navMeshAgent = GetComponent<NavMeshAgent>();
-        // Center the enemy's area around its starting position.
         areaCenter = transform.position;
         currHearts = maxHearts;
+
+        navMeshAgent.speed = patrolSpeed;
+        waitTime = Random.Range(minWaitTime, maxWaitTime);
     }
 
     void Update()
     {
-        if (player == null || !navMeshAgent.isActiveAndEnabled || !navMeshAgent.isOnNavMesh)
+        if (player == null || !navMeshAgent.isActiveAndEnabled ||
+            !navMeshAgent.isOnNavMesh)
         {
             AudioManager.SetDanger(this, false);
             return;
         }
 
-        // Play danger music when the player enters the enemy's area.
-        AudioManager.SetDanger(this, playerInArea());
+        float distance = Vector3.Distance(transform.position, player.transform.position);
+        bool playerNear = distance <= detectionDistance;
+
+        AudioManager.SetDanger(this, playerNear);
+
         if (bouncing)
         {
             if (!navMeshAgent.pathPending &&
@@ -49,36 +67,137 @@ public class EnemyNPC : MonoBehaviour
                  navMeshAgent.remainingDistance <= navMeshAgent.stoppingDistance))
             {
                 bouncing = false;
+                startWaiting();
             }
+
+            return;
         }
-        else if (playerInArea())
+
+        if (playerNear)
         {
-            Vector3 destination = player.transform.position;
-            destination = keepInArea(destination);
+            chasing = true;
+            navMeshAgent.speed = chaseSpeed;
 
-            NavMeshHit hit;
+            bool reachable = moveToPosition(player.transform.position);
 
-            if (NavMesh.SamplePosition(destination, out hit, 2f, NavMesh.AllAreas))
-            {
-                NavMeshPath path = new NavMeshPath();
-
-                if (navMeshAgent.CalculatePath(hit.position, path) &&
-                    path.status == NavMeshPathStatus.PathComplete)
-                {
-                    navMeshAgent.SetDestination(hit.position);
-                }
-            }
-
-            float distance = Vector3.Distance(transform.position, player.transform.position);
-
-            if (distance <= captureDistance)
+            if (reachable && distance <= captureDistance &&
+                Time.time >= nextAttackTime)
             {
                 hitPlayer();
             }
         }
         else
         {
-            navMeshAgent.ResetPath();
+            if (chasing)
+            {
+                chasing = false;
+                navMeshAgent.ResetPath();
+                startWaiting();
+            }
+
+            navMeshAgent.speed = patrolSpeed;
+            patrol();
+        }
+    }
+
+    void patrol()
+    {
+        if (waiting)
+        {
+            waitTimer += Time.deltaTime;
+
+            if (waitTimer >= waitTime)
+            {
+                waiting = false;
+                waitTimer = 0f;
+                moveToRandomPosition();
+            }
+        }
+        else if (!navMeshAgent.pathPending &&
+                 (!navMeshAgent.hasPath ||
+                  navMeshAgent.remainingDistance <= navMeshAgent.stoppingDistance))
+        {
+            startWaiting();
+        }
+    }
+
+    void startWaiting()
+    {
+        waiting = true;
+        waitTimer = 0f;
+        waitTime = Random.Range(minWaitTime, maxWaitTime);
+    }
+
+    void moveToRandomPosition()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            Vector3 position;
+
+            position.x = Random.Range(areaCenter.x - areaSize.x / 2f,
+                                      areaCenter.x + areaSize.x / 2f);
+
+            position.y = Random.Range(areaCenter.y - areaSize.y / 2f,
+                                      areaCenter.y + areaSize.y / 2f);
+
+            position.z = Random.Range(areaCenter.z - areaSize.z / 2f,
+                                      areaCenter.z + areaSize.z / 2f);
+
+            if (moveToPosition(position))
+            {
+                return;
+            }
+        }
+
+        startWaiting();
+    }
+
+    bool moveToPosition(Vector3 position)
+    {
+        NavMeshHit hit;
+
+        if (NavMesh.SamplePosition(position, out hit, 2f, navMeshAgent.areaMask))
+        {
+            NavMeshPath path = new NavMeshPath();
+
+            if (navMeshAgent.CalculatePath(hit.position, path) &&
+                path.status == NavMeshPathStatus.PathComplete)
+            {
+                return navMeshAgent.SetDestination(hit.position);
+            }
+        }
+
+        navMeshAgent.ResetPath();
+        return false;
+    }
+
+    void hitPlayer()
+    {
+        PlayerController playerController = player.GetComponent<PlayerController>();
+
+        if (playerController == null)
+        {
+            return;
+        }
+
+        // Calculate the bounce direction before the player respawns.
+        Vector3 direction = transform.position - player.transform.position;
+        direction.y = 0f;
+        direction.Normalize();
+
+        Vector3 destination = transform.position + direction * bounceDistance;
+
+        AudioManager.PlaySfx("enemy_hit");
+
+        // Remove one heart from the player.
+        nextAttackTime = Time.time + attackCooldown;
+        playerController.Die();
+
+        bouncing = moveToPosition(destination);
+
+        if (!bouncing)
+        {
+            startWaiting();
         }
     }
 
@@ -87,72 +206,18 @@ public class EnemyNPC : MonoBehaviour
         AudioManager.SetDanger(this, false);
     }
 
-    bool playerInArea()
-    {
-        Vector3 playerPosition = player.transform.position;
-
-        if (Mathf.Abs(playerPosition.x - areaCenter.x) <= areaSize.x / 2f &&
-            Mathf.Abs(playerPosition.y - areaCenter.y) <= areaSize.y / 2f &&
-            Mathf.Abs(playerPosition.z - areaCenter.z) <= areaSize.z / 2f)
-        {
-            return true;
-        }
-
-        return false;
-    }
-
-    Vector3 keepInArea(Vector3 position)
-    {
-        position.x = Mathf.Clamp(position.x, areaCenter.x - areaSize.x / 2f, areaCenter.x + areaSize.x / 2f);
-        position.y = Mathf.Clamp(position.y, areaCenter.y - areaSize.y / 2f, areaCenter.y + areaSize.y / 2f);
-        position.z = Mathf.Clamp(position.z, areaCenter.z - areaSize.z / 2f, areaCenter.z + areaSize.z / 2f);
-
-        return position;
-    }
-
-    void hitPlayer()
-    {
-        // Play the enemy hit sound.
-        AudioManager.PlaySfx("enemy_hit");
-
-        // Kill the player when caught.
-        player.GetComponent<PlayerController>()?.Die();
-
-        bouncing = true;
-
-        Vector3 direction = transform.position - player.transform.position;
-        direction.y = 0f;
-        direction.Normalize();
-
-        Vector3 destination = transform.position + direction * bounceDistance;
-        destination = keepInArea(destination);
-
-        NavMeshHit hit;
-
-        if (NavMesh.SamplePosition(destination, out hit, 2f, NavMesh.AllAreas))
-        {
-            NavMeshPath path = new NavMeshPath();
-
-            if (navMeshAgent.CalculatePath(hit.position, path) &&
-                path.status == NavMeshPathStatus.PathComplete)
-            {
-                navMeshAgent.SetDestination(hit.position);
-            }
-            else
-            {
-                bouncing = false;
-            }
-        }
-        else
-        {
-            bouncing = false;
-        }
-    }
-
     void OnDrawGizmosSelected()
     {
+        Vector3 center = Application.isPlaying ? areaCenter : transform.position;
+
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireCube(center, areaSize);
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, detectionDistance);
+
         Gizmos.color = Color.red;
-        Gizmos.DrawWireCube(areaCenter, areaSize);
+        Gizmos.DrawWireSphere(transform.position, captureDistance);
     }
 
     void OnCollisionEnter(Collision collision)
@@ -174,3 +239,4 @@ public class EnemyNPC : MonoBehaviour
         }
     }
 }
+

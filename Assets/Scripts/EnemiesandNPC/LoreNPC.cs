@@ -28,9 +28,14 @@ public class LoreNPC : MonoBehaviour
     public int dialogueNumber = 1;
 
     [Header("Reward Settings")]
-    public NPCRewardType rewardType = NPCRewardType.None;
-    public int coinAmount = 5;
+    public NPCRewardType kindReward = NPCRewardType.JumpBoostPotion;
+    public NPCRewardType neutralReward = NPCRewardType.Coins;
+    public NPCRewardType meanReward = NPCRewardType.None;
+    public int coinAmount = 1;
     public Sprite potionIcon;
+
+    [HideInInspector]
+    public NPCRewardType rewardType = NPCRewardType.None;
 
     private float waitTimer = 0f;
     private float waitTime;
@@ -39,6 +44,8 @@ public class LoreNPC : MonoBehaviour
     private bool isPlayerNear = false;
     private bool rewardGiven = false;
     private bool wasPlayerNear = false;
+    public bool HasTalked { get; private set; } = false;
+    private PlayerController playerController;
 
     public bool IsPlayerNear
     {
@@ -68,6 +75,16 @@ public class LoreNPC : MonoBehaviour
         dialogueUI = FindFirstObjectByType<NPCDialogueUI>();
         areaCenter = transform.position;
         waitTime = Random.Range(minWaitTime, maxWaitTime);
+
+        if (player != null)
+        {
+            playerController = player.GetComponent<PlayerController>();
+
+            if (playerController != null)
+            {
+                playerController.OnPlayerRespawn += ResetConversation;
+            }
+        }
     }
 
     void Update()
@@ -215,7 +232,45 @@ public class LoreNPC : MonoBehaviour
         return false;
     }
 
-    
+    public void CompleteConversation(int choiceIndex)
+    {
+        HasTalked = true;
+
+        if (choiceIndex == 0)
+        {
+            rewardType = kindReward;
+        }
+        else if (choiceIndex == 1)
+        {
+            rewardType = neutralReward;
+        }
+        else
+        {
+            rewardType = meanReward;
+        }
+    }
+
+    void ResetConversation()
+    {
+        if (isTalking && dialogueUI != null)
+        {
+            dialogueUI.CloseDialogue();
+        }
+
+        HasTalked = false;
+        rewardGiven = false;
+        rewardType = NPCRewardType.None;
+        isTalking = false;
+    }
+
+    void OnDestroy()
+    {
+        if (playerController != null)
+        {
+            playerController.OnPlayerRespawn -= ResetConversation;
+        }
+    }
+
     void moveToRandomPosition()
     {
         if (!navMeshAgent.isActiveAndEnabled || !navMeshAgent.isOnNavMesh)
