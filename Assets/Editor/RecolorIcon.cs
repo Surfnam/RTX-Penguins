@@ -7,6 +7,18 @@ public static class RecolorPotionIcon
     [MenuItem("Tools/Create Red Health Potion Icon")]
     public static void CreateRedIcon()
     {
+        GenerateVariant("Assets/Resources/Inventory/HealthPotionIcon.png", c => new Color(0.95f, 0.2f, 0.2f, c.a));
+    }
+
+    [MenuItem("Tools/Create Pink Invisibility Potion Icon")]
+    public static void CreatePinkIcon()
+    {
+        // Pale pastel pink with ~55% alpha so the liquid looks translucent
+        GenerateVariant("Assets/Resources/Inventory/InvisibilityPotionIcon.png", c => new Color(0.98f, 0.72f, 0.85f, c.a * 0.55f));
+    }
+
+    private static void GenerateVariant(string outPath, System.Func<Color, Color> recolorLiquid)
+    {
         Sprite src = Resources.Load<Sprite>("Inventory/JumpPotionIcon");
         if (src == null)
         {
@@ -29,17 +41,16 @@ public static class RecolorPotionIcon
         for (int i = 0; i < pixels.Length; i++)
         {
             Color c = pixels[i];
-            // Only convert blue/cyan pixels of the liquid to red, leave brown cork and white highlights alone
             if (c.a > 0.1f && c.b > c.r + 0.1f)
             {
-                pixels[i] = new Color(0.95f, 0.2f, 0.2f, c.a);
+                pixels[i] = recolorLiquid(c);
             }
         }
         copy.SetPixels(pixels);
         copy.Apply();
 
-        string outPath = "Assets/Resources/Inventory/HealthPotionIcon.png";
         File.WriteAllBytes(outPath, copy.EncodeToPNG());
+        Object.DestroyImmediate(copy);
         AssetDatabase.Refresh();
 
         TextureImporter importer = AssetImporter.GetAtPath(outPath) as TextureImporter;
