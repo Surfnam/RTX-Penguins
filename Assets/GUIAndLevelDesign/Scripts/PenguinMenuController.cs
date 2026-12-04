@@ -371,10 +371,10 @@ public class PenguinMenuController : MonoBehaviour
 
         GUI.Label(new Rect(24f, 18f, 460f, 36f), "FLOOR 01  •  FIND THE FOUR PIECE MARKERS", labelStyle);
 
-        int hearts = cachedPlayer != null ? cachedPlayer.currHearts : 3;
-        string heartString = "HEALTH: " + new string('♥', Mathf.Max(0, hearts));
+        // int hearts = cachedPlayer != null ? cachedPlayer.currHearts : 3;
+        // string heartString = "HEALTH: " + new string('♥', Mathf.Max(0, hearts));
         
-        GUI.Label(new Rect(24f, 54f, 200f, 30f), heartString, labelStyle);
+        // GUI.Label(new Rect(24f, 54f, 200f, 30f), heartString, labelStyle);
         GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
 
         if (pickupMessageTimer > 0f)

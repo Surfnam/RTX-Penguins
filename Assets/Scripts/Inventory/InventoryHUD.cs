@@ -6,6 +6,11 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Inventory))]
 public class InventoryHUD : MonoBehaviour
 {
+    private PlayerController player;
+    private Sprite heartFullSprite;
+    private Sprite heartEmptySprite;
+    private RectTransform heartsPanel;
+    private readonly System.Collections.Generic.List<Image> heartImages = new System.Collections.Generic.List<Image>();
     private const float SlotSize = 72f;
     private const float SlotGap = 8f;
     private const float BorderWidth = 3f;
@@ -52,7 +57,12 @@ public class InventoryHUD : MonoBehaviour
     {
         inventory = GetComponent<Inventory>();
         jumpBoost = GetComponent<JumpBoost>();
+        player = GetComponent<PlayerController>();
+
         font = Resources.Load<Font>("Inventory/Silkscreen");
+        heartFullSprite = Resources.Load<Sprite>("Inventory/HeartFullIcon");
+        heartEmptySprite = Resources.Load<Sprite>("Inventory/HeartEmptyIcon");
+
         BuildCanvas();
     }
 
@@ -71,6 +81,7 @@ public class InventoryHUD : MonoBehaviour
     {
         UpdateBoost();
         UpdatePrompt();
+        UpdateHearts();
     }
 
     private void Refresh()
@@ -160,12 +171,45 @@ public class InventoryHUD : MonoBehaviour
         BuildCoins();
         BuildBoostBar();
         BuildPrompt();
+        BuildHearts();
 
         Text hint = MakeText("Hint", canvas, 16, HintColor, TextAnchor.LowerRight);
         Place(hint.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 100f), new Vector2(392f, 20f));
         hint.text = $"1 to {Inventory.SlotCount} select   {inventory.useKey} use";
     }
 
+    private void BuildHearts()
+    {
+        Image border = MakeImage("Health", canvas, LineColor);
+        heartsPanel = border.rectTransform;
+        Place(heartsPanel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -54f), new Vector2(130f, 44f));
+
+        Image background = MakeImage("Background", heartsPanel, PanelColor);
+        Fill(background.rectTransform, 2f);
+    }
+    private void UpdateHearts()
+    {
+        if (player == null || heartsPanel == null) return;
+
+        int max = Mathf.Max(1, player.maxHearts);
+        int curr = Mathf.Clamp(player.currHearts, 0, max);
+
+        while (heartImages.Count < max)
+        {
+            int index = heartImages.Count;
+            Image heart = MakeImage($"Heart_{index}", heartsPanel, Color.white);
+            Place(heart.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f + index * 32f, 0f), new Vector2(26f, 26f));
+            heartImages.Add(heart);
+        }
+
+        heartsPanel.sizeDelta = new Vector2(24f + max * 32f, 44f);
+
+        for (int i = 0; i < heartImages.Count; i++)
+        {
+            heartImages[i].gameObject.SetActive(i < max);
+            heartImages[i].sprite = i < curr ? heartFullSprite : heartEmptySprite;
+        }
+    }
     private SlotView BuildSlot(int index, float x)
     {
         SlotView view = new SlotView();
