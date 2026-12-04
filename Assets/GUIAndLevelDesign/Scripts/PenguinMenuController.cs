@@ -13,6 +13,7 @@ public class PenguinMenuController : MonoBehaviour
         Paused,
         Win,
         Lose,
+        PermaLose,
         Shop
     }
     [SerializeField] private ScreenState currentScreen = ScreenState.Start;
@@ -27,6 +28,7 @@ public class PenguinMenuController : MonoBehaviour
     private Inventory shopInventory;
     private Sprite jumpPotionIcon;
     private string shopMessage = "";
+    private PlayerController cachedPlayer;
 
     private string pickupMessage = "";
     private float pickupMessageTimer = 0f;
@@ -111,6 +113,15 @@ public class PenguinMenuController : MonoBehaviour
         }
     }
 
+    public void ShowPermanentLose()
+    {
+        if (currentScreen == ScreenState.Playing)
+        {
+            AudioManager.PlayStinger("lose");
+            ApplyScreenState(ScreenState.PermaLose);
+        }
+    }
+
     public void ShowPickupMessage(string message)
     {
         pickupMessage = message;
@@ -157,6 +168,9 @@ public class PenguinMenuController : MonoBehaviour
                 break;
             case ScreenState.Lose:
                 DrawEndMenu(false);
+                break;
+            case ScreenState.PermaLose:
+                DrawPermaLoseMenu();
                 break;
             case ScreenState.Shop:
                 DrawShop();
@@ -280,6 +294,23 @@ public class PenguinMenuController : MonoBehaviour
         
         GUILayout.FlexibleSpace();
     }
+    private void DrawPermaLoseMenu()
+    {
+        GUILayout.Label("EXPEDITION LOST", titleStyle);
+        GUILayout.Label("THE LABYRINTH CLAIMS ANOTHER", subtitleStyle);
+        GUILayout.Space(30f);
+        GUILayout.FlexibleSpace();
+        GUILayout.Label("This attempt was ended prematurely.", labelStyle);
+        GUILayout.Space(30f);
+
+        // close menu and unpause to continue from checkpoint
+        if (ClickButton("RETRY LEVEL", buttonStyle, GUILayout.Height(60f)))
+        {
+            ReloadLevel();
+        }
+        
+        GUILayout.FlexibleSpace();
+    }
 
     private void DrawShop()
     {
@@ -323,7 +354,17 @@ public class PenguinMenuController : MonoBehaviour
 
     private void DrawHud()
     {
+        if (cachedPlayer == null)
+        {
+            cachedPlayer = FindFirstObjectByType<PlayerController>();
+        }
+
         GUI.Label(new Rect(24f, 18f, 460f, 36f), "FLOOR 01  •  FIND THE FOUR PIECE MARKERS", labelStyle);
+
+        int hearts = cachedPlayer != null ? cachedPlayer.currHearts : 3;
+        string heartString = "HEALTH: " + new string('♥', Mathf.Max(0, hearts));
+        
+        GUI.Label(new Rect(24f, 54f, 200f, 30f), heartString, labelStyle);
         GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
 
         if (pickupMessageTimer > 0f)
@@ -388,7 +429,7 @@ public class PenguinMenuController : MonoBehaviour
         }
     }
 
-    private void ReloadLevel()
+    public void ReloadLevel()
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
