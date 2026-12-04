@@ -25,6 +25,7 @@ public class PenguinMenuController : MonoBehaviour
     private GUIStyle buttonStyle;
     private GUIStyle panelStyle;
     private GUIStyle labelStyle;
+    private GUIStyle leftLabelStyle;
     private Inventory shopInventory;
     private Sprite jumpPotionIcon;
     private string shopMessage = "";
@@ -211,7 +212,38 @@ public class PenguinMenuController : MonoBehaviour
     {
         GUILayout.Label("PAUSED", titleStyle);
         GUILayout.Label("THE LABYRINTH WAITS", subtitleStyle);
+
+        GUILayout.Space(12f);
+
+        cachedPlayer ??= FindFirstObjectByType<PlayerController>();
+        var moveControls = new System.Collections.Generic.List<string>
+        {
+            "WASD: MOVE",
+            "SPACE: JUMP"
+        };
+        if (cachedPlayer?.canDash == true)
+        {
+            moveControls.Add("SHIFT: DASH");
+        }
+        if (cachedPlayer?.canDoubleJump == true)
+        {
+            moveControls.Add("SPACE X2: DOUBLE JUMP");
+        }
+        if (cachedPlayer?.canCrouch == true)
+        {
+            moveControls.Add("C: CROUCH");
+        }
+
+        GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
+        GUILayout.Label(string.Join("\n", moveControls), leftLabelStyle);
+        GUILayout.Space(36f);
+        GUILayout.Label("E: PICK UP\n1-5: SELECT\nQ: USE", leftLabelStyle);
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+
+        GUILayout.Space(10f);
+
         if (ClickButton("RESUME", buttonStyle, GUILayout.Height(58f)))
         {
             ApplyScreenState(ScreenState.Playing);
@@ -369,13 +401,13 @@ public class PenguinMenuController : MonoBehaviour
             cachedPlayer = FindFirstObjectByType<PlayerController>();
         }
 
-        GUI.Label(new Rect(24f, 18f, 460f, 36f), "FLOOR 01  •  FIND THE FOUR PIECE MARKERS", labelStyle);
+        //GUI.Label(new Rect(24f, 18f, 460f, 36f), "FLOOR 01  •  FIND THE FOUR PIECE MARKERS", labelStyle);
 
         // int hearts = cachedPlayer != null ? cachedPlayer.currHearts : 3;
         // string heartString = "HEALTH: " + new string('♥', Mathf.Max(0, hearts));
         
         // GUI.Label(new Rect(24f, 54f, 200f, 30f), heartString, labelStyle);
-        GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
+        //GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
 
         if (pickupMessageTimer > 0f)
         {
@@ -483,6 +515,8 @@ public class PenguinMenuController : MonoBehaviour
 
     private void BuildStyles()
     {
+        Font pixelFont = Resources.Load<Font>("Inventory/Silkscreen");
+
         if (titleStyle != null)
         {
             return;
@@ -491,29 +525,37 @@ public class PenguinMenuController : MonoBehaviour
         titleStyle = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
-            fontSize = 42,
+            fontSize = 36,
             fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(0.25f, 0.9f, 1f) }
+            normal = { textColor = new Color(0.25f, 0.9f, 1f) },
+            font = pixelFont
         };
         subtitleStyle = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
             fontSize = 17,
             fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(0.75f, 0.84f, 0.9f) }
+            normal = { textColor = new Color(0.75f, 0.84f, 0.9f) },
+            font = pixelFont
         };
         labelStyle = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
             fontSize = 15,
             fontStyle = FontStyle.Bold,
-            normal = { textColor = Color.white }
+            normal = { textColor = Color.white },
+            font = pixelFont
+        };
+        leftLabelStyle = new GUIStyle(labelStyle)
+        {
+            alignment = TextAnchor.UpperLeft
         };
         buttonStyle = new GUIStyle(GUI.skin.button)
         {
             alignment = TextAnchor.MiddleCenter,
             fontSize = 18,
             fontStyle = FontStyle.Bold,
+            font = pixelFont,
             normal = { textColor = Color.white, background = MakeTexture(new Color(0.05f, 0.2f, 0.3f, 0.98f)) },
             hover = { textColor = Color.white, background = MakeTexture(new Color(0.08f, 0.42f, 0.54f, 1f)) },
             active = { textColor = Color.white, background = MakeTexture(new Color(0.1f, 0.58f, 0.68f, 1f)) }

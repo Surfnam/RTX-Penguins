@@ -10,6 +10,8 @@ public class InventoryHUD : MonoBehaviour
     private Sprite heartFullSprite;
     private Sprite heartEmptySprite;
     private RectTransform heartsPanel;
+    private PenguinMenuController menu;
+    private GameObject objectiveRoot;
     private readonly System.Collections.Generic.List<Image> heartImages = new System.Collections.Generic.List<Image>();
     private const float SlotSize = 72f;
     private const float SlotGap = 8f;
@@ -55,6 +57,7 @@ public class InventoryHUD : MonoBehaviour
 
     private void Awake()
     {
+        menu = FindFirstObjectByType<PenguinMenuController>();
         inventory = GetComponent<Inventory>();
         jumpBoost = GetComponent<JumpBoost>();
         player = GetComponent<PlayerController>();
@@ -171,6 +174,7 @@ public class InventoryHUD : MonoBehaviour
         BuildCoins();
         BuildBoostBar();
         BuildPrompt();
+        BuildObj();
         BuildHearts();
 
         Text hint = MakeText("Hint", canvas, 16, HintColor, TextAnchor.LowerRight);
@@ -178,14 +182,30 @@ public class InventoryHUD : MonoBehaviour
         hint.text = $"1 to {Inventory.SlotCount} select   {inventory.useKey} use";
     }
 
+    private void BuildObj()
+    {
+        objectiveRoot = new GameObject("Objective", typeof(RectTransform));
+        objectiveRoot.transform.SetParent(canvas, false);
+        RectTransform rect = (RectTransform)objectiveRoot.transform;
+        Place(rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -20f), new Vector2(560f, 24f));
+
+        Text label = MakeText("Label", rect, 18, TextColor, TextAnchor.MiddleLeft);
+        Fill(label.rectTransform, 0f);
+        label.text = "FLOOR 01  •  FIND THE FOUR PIECE MARKERS";
+    }
+
     private void BuildHearts()
     {
         Image border = MakeImage("Health", canvas, LineColor);
         heartsPanel = border.rectTransform;
-        Place(heartsPanel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -54f), new Vector2(130f, 44f));
+        Place(heartsPanel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -62f), new Vector2(130f, 62f));
 
         Image background = MakeImage("Background", heartsPanel, PanelColor);
         Fill(background.rectTransform, 2f);
+
+        Text healthTitle = MakeText("HealthTitle", heartsPanel, 14, HintColor, TextAnchor.UpperLeft);
+        Place(healthTitle.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -6f), new Vector2(100f, 18f));
+        healthTitle.text = "HEALTH";
     }
     private void UpdateHearts()
     {
@@ -202,7 +222,7 @@ public class InventoryHUD : MonoBehaviour
             heartImages.Add(heart);
         }
 
-        heartsPanel.sizeDelta = new Vector2(24f + max * 32f, 44f);
+        heartsPanel.sizeDelta = new Vector2(108f + max * 32f, 62f);
 
         for (int i = 0; i < heartImages.Count; i++)
         {
