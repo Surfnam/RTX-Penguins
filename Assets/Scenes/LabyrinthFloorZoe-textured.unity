@@ -9037,6 +9037,9 @@ MonoBehaviour:
   currentCheckpoint: {x: 0, y: 0, z: 0}
   startPoint: {x: 0, y: 0, z: 0}
   killZThreshold: -15
+  totalDeaths: 0
+  totalCoinsCollected: 0
+  finalPuzzlePieces: 0
   isInDialogue: 0
 --- !u!114 &1899046397
 MonoBehaviour:
@@ -10611,9 +10614,21 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1899046386}
     - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
+      propertyPath: kindReward
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
       propertyPath: potionIcon
       value: 
-      objectReference: {fileID: 21300000, guid: 69888db7d9228405493ce33ef01defcb, type: 3}
+      objectReference: {fileID: 21300000, guid: f9a7f73c8746b48fbb8e7cc10a086f85, type: 3}
+    - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
+      propertyPath: healthPotion
+      value: 
+      objectReference: {fileID: 6386908585726821074, guid: c9c6e4b3310be48dcb0ce1bc0e161417, type: 3}
+    - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
+      propertyPath: invisibilityPotion
+      value: 
+      objectReference: {fileID: 6386908585726821074, guid: 2901a562194af46d5b80f008bc72bb87, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10684,6 +10699,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2013753092}
     m_Modifications:
+    - target: {fileID: -2082838027654883152, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
+      propertyPath: portal
+      value: 
+      objectReference: {fileID: 626811705}
+    - target: {fileID: -2082838027654883152, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
+      propertyPath: playerPieces
+      value: 
+      objectReference: {fileID: 1899046395}
+    - target: {fileID: -2082838027654883152, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
+      propertyPath: lockedMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: 6aa811383813c4edda6aab0cf1c3821c, type: 2}
+    - target: {fileID: -2082838027654883152, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
+      propertyPath: portalRenderer
+      value: 
+      objectReference: {fileID: 2776939725186972433}
+    - target: {fileID: -2082838027654883152, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
+      propertyPath: unlockedMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: 2bc9607fedfbd4627b301c814c5b0dc1, type: 2}
     - target: {fileID: 3720024892684876721, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -10733,6 +10768,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
+--- !u!23 &2776939725186972433 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8613905258596611546, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
+  m_PrefabInstance: {fileID: 2776939725186972432}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2778879484745115844
 PrefabInstance:
   m_ObjectHideFlags: 0

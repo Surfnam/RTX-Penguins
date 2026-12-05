@@ -43,6 +43,11 @@ public class PenguinMenuController : MonoBehaviour
     private GUIStyle creditsStyle;
     public ScreenState CurrentScreen => currentScreen;
     public bool IsGameplayActive => currentScreen == ScreenState.Playing;
+    private float survivalTime = 0f;
+    private float deathScreenTime = 0f;
+    private GUIStyle deathTitleStyle;
+    private GUIStyle deathSubtitleStyle;
+    private GUIStyle deathMessageStyle;
 
     private void Awake()
     {
@@ -82,6 +87,16 @@ public class PenguinMenuController : MonoBehaviour
 
     private void Update()
     {
+        if (currentScreen == ScreenState.Playing)
+        {
+            survivalTime += Time.deltaTime;
+        }
+
+        if (currentScreen == ScreenState.PermaLose)
+        {
+            deathScreenTime += Time.unscaledDeltaTime;
+        }
+
         if (pickupMessageTimer > 0f)
         {
             pickupMessageTimer -= Time.unscaledDeltaTime;
@@ -235,7 +250,7 @@ public class PenguinMenuController : MonoBehaviour
     private void DrawStartMenu()
     {
         GUILayout.Label("RTX PENGUINS", titleStyle);
-        GUILayout.Label("LABYRINTH ASCENT", subtitleStyle);
+        GUILayout.Label("GLACIAL ADVENTURE", subtitleStyle);
         GUILayout.FlexibleSpace();
 
         if (ClickButton("BEGIN ASCENT", buttonStyle, GUILayout.Height(58f)))
@@ -268,7 +283,7 @@ public class PenguinMenuController : MonoBehaviour
     private void DrawPauseMenu()
     {
         GUILayout.Label("PAUSED", titleStyle);
-        GUILayout.Label("THE LABYRINTH WAITS", subtitleStyle);
+        GUILayout.Label("THE GLACIERS WAIT", subtitleStyle);
 
         GUILayout.Space(12f);
 
@@ -360,7 +375,7 @@ public class PenguinMenuController : MonoBehaviour
     private void DrawCreditsMenu()
     {
         GUILayout.Label("CREDITS", titleStyle);
-        GUILayout.Label("THE TEAM BEHIND THE LABYRINTH", subtitleStyle);
+        GUILayout.Label("THE TEAM BEHIND THE GAME", subtitleStyle);
         GUILayout.Space(20f);
 
         creditsStyle = new GUIStyle(GUI.skin.label)
@@ -396,7 +411,7 @@ public class PenguinMenuController : MonoBehaviour
     private void DrawEndMenu(bool won)
     {
         GUILayout.Label(won ? "FLOOR CLEARED" : "EXPEDITION LOST", titleStyle);
-        GUILayout.Label(won ? "THE NEXT FLOOR AWAITS" : "THE LABYRINTH CLAIMS ANOTHER", subtitleStyle);
+        GUILayout.Label(won ? "THE NEXT FLOOR AWAITS" : "THE MACHINES CLAIM ANOTHER", subtitleStyle);
         GUILayout.FlexibleSpace();
         GUILayout.Label(won
             ? "You reached the sealed exit."
@@ -441,25 +456,64 @@ public class PenguinMenuController : MonoBehaviour
     }
     private void DrawPermaLoseMenu()
     {
-        GUILayout.Label("EXPEDITION LOST", titleStyle);
-        GUILayout.Label("THE LABYRINTH CLAIMS ANOTHER", subtitleStyle);
-        GUILayout.Space(30f);
-        GUILayout.FlexibleSpace();
-        GUILayout.Label("This attempt was ended prematurely.", labelStyle);
-        GUILayout.Space(30f);
+        cachedPlayer ??= FindFirstObjectByType<PlayerController>();
 
-        if (ClickButton("RETRY LEVEL", buttonStyle, GUILayout.Height(60f)))
-        {
-            ReloadLevel();
-        }
+        int coins = cachedPlayer != null ? cachedPlayer.totalCoinsCollected : 0;
+        int pieces = cachedPlayer != null ? cachedPlayer.finalPuzzlePieces : 0;
+        int deaths = cachedPlayer != null ? cachedPlayer.totalDeaths : 0;
+
+        int minutes = Mathf.FloorToInt(survivalTime / 60f);
+        int seconds = Mathf.FloorToInt(survivalTime % 60f);
+
+        Color previousColor = GUI.color;
+        GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(deathScreenTime / 1.5f));
+
+        GUILayout.Label("MISSION FAILED", deathTitleStyle);
+        GUILayout.Label("THE CORRUPTION SPREADS", deathSubtitleStyle);
+
+        GUILayout.Space(24f);
+
+        GUILayout.Label(
+            "You have failed your task. Your body will now be consumed by the machines you were sent to stop.",
+            deathMessageStyle
+        );
+
+        GUILayout.Space(24f);
+
+        GUILayout.Label("YOUR FINAL JOURNEY", subtitleStyle);
 
         GUILayout.Space(14f);
-        if (ClickButton("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
-        {
-            QuitGame();
-        }
+
+        GUILayout.Label($"COINS COLLECTED: {coins}", labelStyle);
+        GUILayout.Label($"PUZZLE PIECES HELD: {pieces}", labelStyle);
+        GUILayout.Label($"TIME SURVIVED: {minutes:00}:{seconds:00}", labelStyle);
+        GUILayout.Label($"DEATHS: {deaths}", labelStyle);
+
+        GUILayout.Space(20f);
+
+        GUILayout.Label(
+            "Penguinland's fate now rests in the hands of another.",
+            deathMessageStyle
+        );
 
         GUILayout.FlexibleSpace();
+
+        if (deathScreenTime >= 1.5f)
+        {
+            if (ClickButton("TRY AGAIN", buttonStyle, GUILayout.Height(58f)))
+            {
+                ReloadLevel();
+            }
+
+            GUILayout.Space(12f);
+
+            if (ClickButton("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
+            {
+                QuitGame();
+            }
+        }
+
+        GUI.color = previousColor;
     }
 
     private void DrawShop()
@@ -617,8 +671,21 @@ public class PenguinMenuController : MonoBehaviour
     private void DrawDimmer()
     {
         Color previous = GUI.color;
-        GUI.color = new Color(0.015f, 0.035f, 0.07f, 0.88f);
-        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+
+        if (currentScreen == ScreenState.PermaLose)
+        {
+            GUI.color = new Color(0.12f, 0.01f, 0.02f, 0.97f);
+        }
+        else
+        {
+            GUI.color = new Color(0.015f, 0.035f, 0.07f, 0.88f);
+        }
+
+        GUI.DrawTexture(
+            new Rect(0f, 0f, Screen.width, Screen.height),
+            Texture2D.whiteTexture
+        );
+
         GUI.color = previous;
     }
 
@@ -659,7 +726,24 @@ public class PenguinMenuController : MonoBehaviour
         {
             alignment = TextAnchor.UpperLeft
         };
-        
+        deathTitleStyle = new GUIStyle(titleStyle)
+        {
+            fontSize = 36,
+            normal = { textColor = new Color(0.95f, 0.25f, 0.25f) }
+        };
+
+        deathSubtitleStyle = new GUIStyle(subtitleStyle)
+        {
+            normal = { textColor = new Color(0.8f, 0.4f, 0.4f) }
+        };
+
+        deathMessageStyle = new GUIStyle(labelStyle)
+        {
+            fontSize = 16,
+            fontStyle = FontStyle.Normal,
+            wordWrap = true,
+            normal = { textColor = new Color(0.85f, 0.85f, 0.9f) }
+        };
         buttonStyle = new GUIStyle(GUI.skin.button)
         {
             alignment = TextAnchor.MiddleCenter,

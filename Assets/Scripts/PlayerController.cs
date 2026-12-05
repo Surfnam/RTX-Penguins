@@ -46,6 +46,9 @@ public class PlayerController : MonoBehaviour
     public Vector3 currentCheckpoint;
     public Vector3 startPoint;
     public float killZThreshold = -15f;
+    public int totalDeaths = 0;
+    public int totalCoinsCollected = 0;
+    public int finalPuzzlePieces = 0;
 
     //NPC dialogue
     public bool isInDialogue = false;
@@ -250,6 +253,22 @@ public class PlayerController : MonoBehaviour
 
     public void Die()
     {
+        if (currHearts <= 0)
+        {
+            return;
+        }
+
+        totalDeaths++;
+
+        if (currHearts == 1)
+        {
+            PlayerPuzzlePiece pieces = GetComponent<PlayerPuzzlePiece>();
+
+            if (pieces != null)
+            {
+                finalPuzzlePieces = pieces.GetPieceCount();
+            }
+        }
         // decrement curr player health on death
         currHearts--;
         OnPlayerHealthChanged?.Invoke(currHearts);
