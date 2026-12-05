@@ -5368,6 +5368,9 @@ MonoBehaviour:
   player: {fileID: 1899046387}
   offset: {x: 0, y: 5.5, z: -8}
   smoothSpeed: 10
+  mouseSensitivity: 3
+  minPitch: -15
+  maxPitch: 75
   obstructedOpacity: 0.25
   obstructionLayers:
     serializedVersion: 2
@@ -14654,7 +14657,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: f087e80e0ed21405dbf7cb9f99cd46c3, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 2938ae5070da85641a77c200767ce581, type: 2}
   m_BuildHeightMesh: 0
 --- !u!4 &2043270225
 Transform:

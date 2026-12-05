@@ -7,24 +7,67 @@ public class ThirdPersonCamera : MonoBehaviour
     public Vector3 offset = new Vector3(0f, 3.5f, -6f);
     public float smoothSpeed = 10f;
 
+    [Header("Mouse Orbit")]
+    public float mouseSensitivity = 3f;
+    [Range(-89f, 0f)]
+    public float minPitch = -15f;
+    [Range(0f, 89f)]
+    public float maxPitch = 75f;
+
     [Header("Camera Obstruction")]
     [Range(0f, 1f)]
     public float obstructedOpacity = 0.25f;
     public LayerMask obstructionLayers = ~0;
 
+    private float yaw;
+    private float pitch;
+    private float orbitDistance;
+    private PlayerController playerController;
     private readonly Dictionary<Renderer, OccludedRenderer> occludedRenderers = new Dictionary<Renderer, OccludedRenderer>();
     private readonly HashSet<Renderer> obstructedRenderers = new HashSet<Renderer>();
     private readonly List<Renderer> renderersToRestore = new List<Renderer>();
+
+    private void Start()
+    {
+        if (player != null)
+        {
+            playerController = player.GetComponent<PlayerController>();
+        }
+
+        Vector3 initialOffset = offset - Vector3.up * 1.2f;
+        orbitDistance = Mathf.Max(initialOffset.magnitude, 0.1f);
+        yaw = Mathf.Atan2(initialOffset.x, -initialOffset.z) * Mathf.Rad2Deg;
+        pitch = Mathf.Asin(initialOffset.y / orbitDistance) * Mathf.Rad2Deg;
+    }
 
     void LateUpdate()
     {
         if (player == null) return;
 
+        if (Time.timeScale > 0f && (playerController == null || !playerController.isInDialogue))
+        {
+            yaw -= Input.GetAxis("Mouse X") * mouseSensitivity;
+            pitch -= Input.GetAxis("Mouse Y") * mouseSensitivity;
+            pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+        }
+
         Vector3 target = player.position + Vector3.up * 1.2f;
-        Vector3 targetPos = player.position + offset;
+        float horizontalDistance = Mathf.Cos(pitch * Mathf.Deg2Rad) * orbitDistance;
+        Vector3 orbitOffset = new Vector3(
+            Mathf.Sin(yaw * Mathf.Deg2Rad) * horizontalDistance,
+            Mathf.Sin(pitch * Mathf.Deg2Rad) * orbitDistance,
+            -Mathf.Cos(yaw * Mathf.Deg2Rad) * horizontalDistance);
+        Vector3 targetPos = target + orbitOffset;
         transform.position = Vector3.Lerp(transform.position, targetPos, smoothSpeed * Time.deltaTime);
 
         transform.LookAt(target);
+        Vector3 facingDirection = transform.forward;
+        facingDirection.y = 0f;
+        if (facingDirection.sqrMagnitude > 0.001f)
+        {
+            player.forward = facingDirection.normalized;
+        }
+
         UpdateObstructingRenderers(target);
     }
 
