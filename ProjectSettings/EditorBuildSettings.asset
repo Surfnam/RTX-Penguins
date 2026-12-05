@@ -12,7 +12,7 @@ EditorBuildSettings:
     path: Assets/Scenes/LabyrinthFloor01.unity
     guid: 7c141d6ab3b8a4bbc9e5b1997290c37d
   - enabled: 1
-    path: Assets/Scenes/LabyrinthFloorZoe-textured.unity
+    path: Assets/Scenes/LabyrinthFloorAryan.unity
     guid: 55a40585b1d6d4978aa332720435d530
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
