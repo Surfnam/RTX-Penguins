@@ -207,10 +207,10 @@ public static class FloorTusharBuilder
         Pad(PadPrefab04, Pad04Rotation, "Chasm Pad 3", parent, 3f, 30.5f, 2.0f, 3.5f);
         Pad(PadPrefab02, Pad02Rotation, "Chasm Pad 4", parent, 0f, 34f, 2.5f, 3.5f);
 
-        // Optional climb to the summit ledge.
-        Pad(PadPrefab04, Pad04Rotation, "Summit Pad 1", parent, 14f, 46f, 2.3f, 3.5f);
-        Pad(PadPrefab02, Pad02Rotation, "Summit Pad 2", parent, 19f, 50f, 4.1f, 3.5f);
-        Pad(PadPrefab04, Pad04Rotation, "Summit Pad 3", parent, 23.5f, 54f, 5.9f, 3.5f);
+        // Optional climb to the summit ledge: wide walkway steps, each 1.8 or less above the last.
+        Slab("Summit Step 1", parent, 14f, 46f, 5f, 5f, 2.3f, false);
+        Slab("Summit Step 2", parent, 19.5f, 49.5f, 5f, 5f, 4.0f, false);
+        Slab("Summit Step 3", parent, 24f, 54f, 5f, 5f, 5.7f, false);
     }
 
     private static void BuildWalls(Transform parent)
@@ -305,6 +305,9 @@ public static class FloorTusharBuilder
         AddCaveLight(new Vector3(-20f, 9f, 50f), ice, 30f, 5f, parent);
         AddCaveLight(new Vector3(20f, 9f, 50f), ice, 30f, 5f, parent);
         AddCaveLight(new Vector3(33f, 12f, 57f), warm, 16f, 5f, parent);
+        AddCaveLight(new Vector3(18f, 8f, 48f), warm, 14f, 4f, parent);
+        // A faint warm glow leaking through the illusory wall hints at the hidden alcove.
+        AddCaveLight(new Vector3(-38.5f, 3f, 24f), warm, 7f, 3f, parent);
         AddCaveLight(new Vector3(0f, 6f, 72f), ice, 20f, 4f, parent);
         AddCaveLight(new Vector3(0f, 7f, 90f), new Color(0.3f, 1f, 0.55f), 24f, 6f, parent);
     }
@@ -332,8 +335,8 @@ public static class FloorTusharBuilder
             ("CoinPickup", new Vector3(3f, 2f + 1.2f, 30.5f)),
             ("CoinPickup", new Vector3(-12f, FloorY + 1.2f, 44f)),
             ("CoinPickup", new Vector3(14f, 2.3f + 1.2f, 46f)),
-            ("CoinPickup", new Vector3(19f, 4.1f + 1.2f, 50f)),
-            ("CoinPickup", new Vector3(23.5f, 5.9f + 1.2f, 54f)),
+            ("CoinPickup", new Vector3(19.5f, 4.0f + 1.2f, 49.5f)),
+            ("CoinPickup", new Vector3(24f, 5.7f + 1.2f, 54f)),
             ("JumpPotionPickup", new Vector3(-6f, FloorY + 1.2f, 56f)),
             ("CoinPickup", new Vector3(0f, FloorY + 1.2f, 70f)),
             ("CoinPickup", new Vector3(0f, FloorY + 1.2f, 76f)),
@@ -434,7 +437,6 @@ public static class FloorTusharBuilder
         {
             component.player = player;
             component.maxDistance = range;
-            component.secondsBetweenShots = 2.5f;
             EditorUtility.SetDirty(component);
         }
     }
@@ -666,7 +668,7 @@ public static class FloorTusharBuilder
         }
 
         // Lumpy rock bulging out of the wall face so it doesn't read as a flat panel (visual only).
-        int bumps = Mathf.RoundToInt(length / 4f);
+        int bumps = solid ? Mathf.RoundToInt(length / 4f) : 0;
         Vector3 normal = new Vector3(-dir.z, 0f, dir.x);
         for (int i = 0; i < bumps; i++)
         {
