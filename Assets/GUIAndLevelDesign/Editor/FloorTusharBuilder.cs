@@ -28,12 +28,17 @@ public static class FloorTusharBuilder
     private const string KindNpcPrefab = "Assets/Prefabs/NPC Stuff/Kind NPC.prefab";
     private const string EnemyNpcPrefab = "Assets/Prefabs/NPC Stuff/Enemy NPC .prefab";
     private const string DialogueUiPrefab = "Assets/Prefabs/NPC Stuff/NPC Dialogue UI.prefab";
+    private const string RockPrefabA = "Assets/Prefabs/Mountain/Mountain2.prefab";
+    private const string RockPrefabB = "Assets/Prefabs/Mountain/Montain 003 (1).prefab";
     private const string PortraitPrefab = "Assets/Prefabs/NPC Stuff/NPCPortrait.prefab";
 
     // Same orientations the other levels use for these prefabs.
     private static readonly Quaternion StoneRotation = Quaternion.Euler(-90f, 0f, -89.4f);
     private static readonly Quaternion Pad04Rotation = Quaternion.Euler(0f, 0f, -181f);
     private static readonly Quaternion Pad02Rotation = Quaternion.Euler(0f, 0f, 178.7f);
+
+    private static System.Random rng = new System.Random(7);
+    private static float Rand(float min, float max) { return min + (float)rng.NextDouble() * (max - min); }
 
     private const float FloorY = 0.5f;     // walking surface of every room
     private const float RoomCeiling = 10.5f;
@@ -56,6 +61,7 @@ public static class FloorTusharBuilder
             AssetDatabase.CreateFolder("Assets/GUIAndLevelDesign", "Materials");
         }
 
+        rng = new System.Random(7);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         AssetDatabase.DeleteAsset(OldScenePath);
         AssetDatabase.DeleteAsset("Assets/Scenes/FloorIceCave");
@@ -90,6 +96,13 @@ public static class FloorTusharBuilder
         PuzzleMarker("Piece Marker 03 - East Grotto", new Vector3(36f, FloorY + 1.7f, 31f), gem, markers);
         PuzzleMarker("Piece Marker 04 - Summit Ledge", new Vector3(33f, 7.5f + 1.7f, 57f), gem, markers);
 
+        Material beamMaterial = GetUnlitMaterial("Tushar_Beam", new Color(1f, 0.62f, 0.1f));
+        foreach (Transform marker in markers)
+        {
+            if (marker.name.StartsWith("Piece Marker") && !marker.name.EndsWith("Pedestal")) AddBeacon(marker.position, beamMaterial, lights);
+        }
+
+        BuildDecor(shell);
         PlacePickups(pickups);
         BuildLights(lights);
         GameObject player = PlacePlayer();
@@ -313,7 +326,6 @@ public static class FloorTusharBuilder
             ("MaxHeartPickup", new Vector3(-47f, FloorY + 1.2f, 28f)),
             ("InvisPotionPickup", new Vector3(-47f, FloorY + 1.2f, 20f)),
             ("CoinPickup", new Vector3(14f, FloorY + 1.2f, 6f)),
-            ("CoinPickup", new Vector3(26f, FloorY + 1.2f, 6f)),
             ("CoinPickup", new Vector3(30f, FloorY + 1.2f, 22f)),
             ("CoinPickup", new Vector3(0f, 1f + 1.2f, 22f)),
             ("CoinPickup", new Vector3(-3.5f, 1.5f + 1.2f, 26.5f)),
@@ -395,9 +407,10 @@ public static class FloorTusharBuilder
         PlaceEnemy(new Vector3(30f, FloorY + 0.1f, 24f), new Vector3(14f, 2f, 14f), player, npcs);
         PlaceEnemy(new Vector3(12f, FloorY + 0.1f, 52f), new Vector3(16f, 2f, 12f), player, npcs);
 
-        // One turret watching the east tunnel, one covering the ice bridge from the exit hall.
-        PlaceTurret(new Vector3(24f, FloorY, 1.5f), Quaternion.Euler(0f, 0f, 0f), player, parent);
-        PlaceTurret(new Vector3(-8f, FloorY, 82f), Quaternion.Euler(0f, 180f, 0f), player, parent);
+        // Turrets: east tunnel entrance, cavern edge covering the chasm pads, cavern edge covering the ice bridge.
+        PlaceTurret(new Vector3(24f, FloorY, 1.8f), 12f, player, parent);
+        PlaceTurret(new Vector3(8.5f, FloorY, 37.5f), 18f, player, parent);
+        PlaceTurret(new Vector3(-7f, FloorY, 62.5f), 16f, player, parent);
     }
 
     private static void PlaceEnemy(Vector3 position, Vector3 area, GameObject player, Transform parent)
@@ -412,16 +425,16 @@ public static class FloorTusharBuilder
         EditorUtility.SetDirty(brain);
     }
 
-    private static void PlaceTurret(Vector3 position, Quaternion rotation, GameObject player, Transform parent)
+    private static void PlaceTurret(Vector3 position, float range, GameObject player, Transform parent)
     {
         GameObject turret = Spawn(TurretPrefab, position, parent);
         if (turret == null) return;
-        turret.transform.rotation = rotation;
         Turret component = turret.GetComponentInChildren<Turret>();
         if (component != null)
         {
             component.player = player;
-            component.maxDistance = 12f;
+            component.maxDistance = range;
+            component.secondsBetweenShots = 2.5f;
             EditorUtility.SetDirty(component);
         }
     }
@@ -652,6 +665,25 @@ public static class FloorTusharBuilder
             }
         }
 
+        // Lumpy rock bulging out of the wall face so it doesn't read as a flat panel (visual only).
+        int bumps = Mathf.RoundToInt(length / 4f);
+        Vector3 normal = new Vector3(-dir.z, 0f, dir.x);
+        for (int i = 0; i < bumps; i++)
+        {
+            GameObject bump = Instance(WallPrefab, group);
+            if (bump == null) break;
+            bump.name = $"{name} Bump {i + 1}";
+            float along = Rand(0.5f, length - 0.5f);
+            float bumpHeight = Rand(height * 0.25f, height * 0.7f);
+            float bumpWidth = Rand(2.5f, 5f);
+            bump.transform.rotation = Quaternion.Euler(Rand(-12f, 12f), Rand(0f, 360f), Rand(-12f, 12f)) * StoneRotation;
+            FitAxes(bump, new Vector3(bumpWidth, bumpHeight, bumpWidth));
+            Vector3 at = from + dir * along + normal * Rand(-1.3f, 1.3f);
+            float baseY = Rand(0f, height - bumpHeight);
+            AlignBounds(bump, at.x, at.z, FloorY + baseY, false);
+            StripColliders(bump);
+        }
+
         if (solid)
         {
             GameObject blocker = new GameObject($"{name} Collider");
@@ -661,6 +693,89 @@ public static class FloorTusharBuilder
             BoxCollider box = blocker.AddComponent<BoxCollider>();
             box.size = runsAlongX ? new Vector3(length, height, WallThickness) : new Vector3(WallThickness, height, length);
         }
+    }
+
+    private static void StripColliders(GameObject go)
+    {
+        foreach (Collider collider in go.GetComponentsInChildren<Collider>())
+        {
+            Object.DestroyImmediate(collider);
+        }
+    }
+
+    // A rock formation fitted to width x length. Hanging ones are stalactites (top fixed), standing ones stalagmites.
+    private static void Rock(Transform parent, Vector3 position, bool hanging, float width, float length)
+    {
+        string path = rng.Next(2) == 0 ? RockPrefabA : RockPrefabB;
+        GameObject go = Instance(path, parent);
+        if (go == null) return;
+        go.name = hanging ? "Stalactite" : "Stalagmite";
+        go.transform.rotation = Quaternion.Euler(hanging ? 180f : 0f, Rand(0f, 360f), 0f);
+        FitAxes(go, new Vector3(width, length, width));
+        AlignBounds(go, position.x, position.z, position.y, hanging);
+        StripColliders(go);
+    }
+
+    private static void BuildDecor(Transform parent)
+    {
+        Transform decor = NewGroup("Cave_Decor", parent);
+        // cx, cz, sx, sz, ceiling top
+        (float cx, float cz, float sx, float sz, float ceiling)[] rooms =
+        {
+            (0f, -30f, 24f, 16f, RoomCeiling), (0f, -14f, 12f, 16f, RoomCeiling), (0f, 6f, 40f, 24f, RoomCeiling),
+            (-26f, 6f, 12f, 12f, RoomCeiling), (-30f, 24f, 20f, 24f, RoomCeiling), (-45f, 24f, 10f, 12f, RoomCeiling),
+            (26f, 6f, 12f, 12f, RoomCeiling), (30f, 24f, 20f, 24f, RoomCeiling), (0f, 50f, 80f, 28f, CavernCeiling),
+            (0f, 72f, 16f, 16f, RoomCeiling), (0f, 88f, 24f, 16f, RoomCeiling),
+        };
+
+        foreach ((float cx, float cz, float sx, float sz, float ceiling) room in rooms)
+        {
+            bool cavern = room.ceiling > RoomCeiling;
+            int hanging = Mathf.Max(3, Mathf.RoundToInt(room.sx * room.sz / 35f));
+            for (int i = 0; i < hanging; i++)
+            {
+                Vector3 at = new Vector3(
+                    room.cx + Rand(-room.sx / 2f + 1f, room.sx / 2f - 1f),
+                    room.ceiling - 0.8f,
+                    room.cz + Rand(-room.sz / 2f + 1f, room.sz / 2f - 1f));
+                Rock(decor, at, true, Rand(1.2f, 3.2f), Rand(2f, cavern ? 8f : 5f));
+            }
+
+            int standing = Mathf.Max(3, Mathf.RoundToInt((room.sx + room.sz) / 5f));
+            for (int i = 0; i < standing; i++)
+            {
+                // Hug the walls so the walking lanes stay clear.
+                bool alongX = rng.Next(2) == 0;
+                float side = rng.Next(2) == 0 ? -1f : 1f;
+                float inset = Rand(1.2f, 2.8f);
+                float x = alongX ? room.cx + Rand(-room.sx / 2f + 1f, room.sx / 2f - 1f) : room.cx + side * (room.sx / 2f - inset);
+                float z = alongX ? room.cz + side * (room.sz / 2f - inset) : room.cz + Rand(-room.sz / 2f + 1f, room.sz / 2f - 1f);
+                Rock(decor, new Vector3(x, FloorY - 0.1f, z), false, Rand(1.2f, 2.8f), Rand(1.2f, 3.8f));
+            }
+        }
+    }
+
+    private static void AddBeacon(Vector3 position, Material material, Transform parent)
+    {
+        GameObject beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        beam.name = "Puzzle Piece Beacon";
+        beam.transform.SetParent(parent);
+        beam.transform.position = position + Vector3.up * 3.5f;
+        beam.transform.localScale = new Vector3(0.18f, 3.5f, 0.18f);
+        beam.GetComponent<Renderer>().sharedMaterial = material;
+        Object.DestroyImmediate(beam.GetComponent<Collider>());
+        AddCaveLight(position + Vector3.up * 1.5f, new Color(1f, 0.65f, 0.15f), 14f, 6f, parent);
+    }
+
+    private static Material GetUnlitMaterial(string name, Color color)
+    {
+        string path = $"{MaterialFolder}/{name}.mat";
+        Material existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (existing != null) return existing;
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+        Material material = new Material(shader) { name = name, color = color };
+        AssetDatabase.CreateAsset(material, path);
+        return material;
     }
 
     private static void WaterHazard(string name, Vector3 position, Vector3 scale, Material material, Transform parent)
