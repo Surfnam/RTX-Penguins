@@ -10,35 +10,35 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -32.28
+      value: 10.1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.64
+      value: 19
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 36.65
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.8066893
+      value: -0.7942601
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: -0.1410623
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.5909758
+      value: 0.5818702
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: -0.10334142
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
+      value: 20.142
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
@@ -125,7 +125,7 @@ MonoBehaviour:
   bounceDistance: 2
   captureDistance: 2
   attackCooldown: 2
-  maxHearts: 1
+  maxHearts: 2
   currHearts: 0
 --- !u!136 &5609231999106152786
 CapsuleCollider:
