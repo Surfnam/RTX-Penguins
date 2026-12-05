@@ -52,6 +52,11 @@ public class PenguinMenuController : MonoBehaviour
         ApplyScreenState(currentScreen);
     }
 
+    private void QuitGame()
+    {
+        Application.Quit();
+    }
+
     private void OnDestroy()
     {
         Time.timeScale = 1f;
@@ -168,7 +173,10 @@ public class PenguinMenuController : MonoBehaviour
         }
 
         DrawDimmer();
-        Rect panel = new Rect((Screen.width - 520f) * 0.5f, (Screen.height - 500f) * 0.5f, 520f, 500f);
+        float panelWidth = 580f;
+        float panelHeight = 650f;
+
+        Rect panel = new Rect((Screen.width - panelWidth) * 0.5f, (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
         GUI.Box(panel, GUIContent.none, panelStyle);
 
         GUILayout.BeginArea(new Rect(panel.x + 55f, panel.y + 42f, panel.width - 110f, panel.height - 84f));
@@ -212,6 +220,11 @@ public class PenguinMenuController : MonoBehaviour
         if (ClickButton("SETTINGS", buttonStyle, GUILayout.Height(58f)))
         {
             OpenSettings(ScreenState.Start);
+        }
+        GUILayout.Space(14f);
+        if (ClickButton("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
+        {
+            QuitGame();
         }
         GUILayout.FlexibleSpace();
         GUILayout.Label("WASD  MOVE     SPACE  JUMP     ESC  PAUSE", labelStyle);
@@ -266,6 +279,11 @@ public class PenguinMenuController : MonoBehaviour
         if (ClickButton("RESTART LEVEL", buttonStyle, GUILayout.Height(58f)))
         {
             ReloadLevel();
+        }
+        GUILayout.Space(14f);
+        if (GUILayout.Button("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
+        {
+            QuitGame();
         }
         GUILayout.FlexibleSpace();
     }
@@ -342,7 +360,11 @@ public class PenguinMenuController : MonoBehaviour
                 ApplyScreenState(ScreenState.Playing);
             }
         }
-        
+        GUILayout.Space(14f);
+        if (GUILayout.Button("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
+        {
+            QuitGame();
+        }
         GUILayout.FlexibleSpace();
     }
     private void DrawPermaLoseMenu()
@@ -354,12 +376,17 @@ public class PenguinMenuController : MonoBehaviour
         GUILayout.Label("This attempt was ended prematurely.", labelStyle);
         GUILayout.Space(30f);
 
-        // close menu and unpause to continue from checkpoint
         if (ClickButton("RETRY LEVEL", buttonStyle, GUILayout.Height(60f)))
         {
             ReloadLevel();
         }
-        
+
+        GUILayout.Space(14f);
+        if (ClickButton("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
+        {
+            QuitGame();
+        }
+
         GUILayout.FlexibleSpace();
     }
 
@@ -417,6 +444,7 @@ public class PenguinMenuController : MonoBehaviour
         
         // GUI.Label(new Rect(24f, 54f, 200f, 30f), heartString, labelStyle);
         //GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
+
 
         if (pickupMessageTimer > 0f)
         {
@@ -559,6 +587,7 @@ public class PenguinMenuController : MonoBehaviour
         {
             alignment = TextAnchor.UpperLeft
         };
+        
         buttonStyle = new GUIStyle(GUI.skin.button)
         {
             alignment = TextAnchor.MiddleCenter,
