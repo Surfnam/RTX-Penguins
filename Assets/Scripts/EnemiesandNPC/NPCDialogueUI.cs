@@ -28,6 +28,7 @@ public class NPCDialogueUI : MonoBehaviour
     private bool allowsReward = false;
     private bool rewardFailed = false;
     private bool repeatConversation = false;
+    private Vector2 tutorialScrollPosition = Vector2.zero;
 
     private GUIStyle panelStyle;
     private GUIStyle titleStyle;
@@ -62,7 +63,21 @@ public class NPCDialogueUI : MonoBehaviour
 
         repeatConversation = npc.HasTalked;
 
-        if (repeatConversation)
+        if (npc.isTutorialNPC)
+        {
+            repeatConversation = false;
+            choices = NPCLore.GetTutorialChoices();
+
+            if (npc.HasCompletedIntroduction)
+            {
+                showTutorialQuestions();
+            }
+            else
+            {
+                setDialogue(NPCLore.GetTutorialIntroduction());
+            }
+        }
+        else if (repeatConversation)
         {
             setDialogue("It was nice talking to you, friend! Good luck on your journey!");
         }
@@ -88,6 +103,14 @@ public class NPCDialogueUI : MonoBehaviour
         sentences = Regex.Split(dialogue.Trim(), @"(?<=[.!?])\s+");
         sentenceIndex = 0;
         visibleCharacters = 0f;
+    }
+
+    void showTutorialQuestions()
+    {
+        showingChoices = true;
+        showingResponse = false;
+        tutorialScrollPosition = Vector2.zero;
+        setDialogue("What can I help you with?");
     }
 
     void Update()
@@ -127,6 +150,18 @@ public class NPCDialogueUI : MonoBehaviour
             sentenceIndex++;
             visibleCharacters = 0f;
         }
+        else if (currentNPC.isTutorialNPC)
+        {
+            if (!currentNPC.HasCompletedIntroduction)
+            {
+                currentNPC.CompleteIntroduction();
+                CloseDialogue();
+            }
+            else
+            {
+                showTutorialQuestions();
+            }
+        }
         else if (repeatConversation)
         {
             CloseDialogue();
@@ -164,6 +199,12 @@ public class NPCDialogueUI : MonoBehaviour
     {
         showingChoices = false;
         showingResponse = true;
+
+        if (currentNPC.isTutorialNPC)
+        {
+            setDialogue(choice.npcResponse);
+            return;
+        }
 
         currentNPC.CompleteConversation(choiceIndex);
 
@@ -257,7 +298,7 @@ public class NPCDialogueUI : MonoBehaviour
             panel.height - 40f
         ));
 
-        GUILayout.Label("Friendly Penguin", titleStyle);
+        GUILayout.Label(currentNPC.isTutorialNPC ? "Village Elder" : "Friendly Penguin", titleStyle);
         GUILayout.Space(15f);
 
         if (rewardFailed)
@@ -269,8 +310,14 @@ public class NPCDialogueUI : MonoBehaviour
         }
         else if (showingChoices)
         {
-            GUILayout.Label("What would you like to say?", textStyle);
+            GUILayout.Label(currentNPC.isTutorialNPC ? "What can I help you with?" : "What would you like to say?", textStyle);
             GUILayout.Space(10f);
+
+            if (currentNPC.isTutorialNPC)
+            {
+                tutorialScrollPosition = GUILayout.BeginScrollView(
+                    tutorialScrollPosition, GUILayout.ExpandHeight(true));
+            }
 
             for (int i = 0; i < choices.Length; i++)
             {
@@ -284,6 +331,11 @@ public class NPCDialogueUI : MonoBehaviour
                 }
 
                 GUILayout.Space(8f);
+            }
+
+            if (currentNPC.isTutorialNPC)
+            {
+                GUILayout.EndScrollView();
             }
         }
         else

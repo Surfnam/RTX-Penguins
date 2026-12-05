@@ -1,0 +1,89 @@
+<size=24><color=#40E5FF><b>DEVELOPMENT TEAM</b></color></size>
+
+Zoe Ai Skylar Robertson
+Sarvagnya Vijay
+Aryan Roy
+Tushar Cora Suresh
+Dhruv Hinanshu Patel
+Anish Reddy
+
+<size=16><b>Georgia Institute of Technology</b></size>
+CS 6457 - Video Game Design
+Fall 2026
+
+<size=24><color=#40E5FF><b>THIRD-PARTY ASSETS</b></color></size>
+
+<size=20><color=#40E5FF><b>ENVIRONMENT MODELS</b></color></size>
+
+3D Low Poly Environment Assets — MochiModels
+Cartoon Rock Wall — Golem Kin Games
+3D Low-Poly Rocks — Cosmoart
+Free Pack - Rocks Stylized — PolyOne Studio
+Mountain Pack Vol. 01 — LuciSoft
+
+<size=20><color=#40E5FF><b>CHARACTERS & TURRETS</b></color></size>
+
+Stylized Penguin (Free) Lite Version — Hosh Studio
+Fatty Poly Turret Free — Fatty War
+
+<size=20><color=#40E5FF><b>TEXTURES & MATERIALS</b></color></size>
+
+Yughues Free Nature Materials — Nobiax / Yughues
+FREE Stylized Textures - RPG Environment — Blink
+Stylize Snow Texture — LowlyPoly
+
+<size=20><color=#40E5FF><b>SHADERS & SKYBOXES</b></color></size>
+
+AQUIS - Water Toon Shader — AureDevGames
+ColorSkies — PULSAR BYTES
+
+<size=20><color=#40E5FF><b>AUDIO ASSETS</b></color></size>
+
+Footsteps - Essentials — Nox_Sound
+
+<b>Unity Asset Store Licensing</b>
+The above packages are subject to their applicable Unity Asset Store license agreements.
+https://unity.com/legal/as-terms
+
+<size=20><color=#40E5FF><b>ADDITIONAL SHADERS & TEXTURES</b></color></size>
+
+kMirrors
+Copyright (c) 2020 Matt Dean
+MIT License
+
+Snow Textures — FreeStylized.com
+Royalty-free for commercial and non-commercial use.
+https://freestylized.com
+
+<size=20><color=#40E5FF><b>MUSIC</b></color></size>
+
+Melodic Winter — Blue Lava Music
+CC BY-SA 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+
+<size=20><color=#40E5FF><b>SOUND EFFECTS</b></color></size>
+
+Digital Audio, RPG Audio, Impact Sounds, UI Audio — Kenney
+CC0 1.0 Universal
+https://kenney.nl
+https://creativecommons.org/publicdomain/zero/1.0/
+
+<size=20><color=#40E5FF><b>FONTS</b></color></size>
+
+Silkscreen
+Copyright 2001 The Silkscreen Project Authors
+https://github.com/googlefonts/silkscreen
+
+Quicksand
+Copyright 2011 The Quicksand Project Authors
+Reserved Font Name: Quicksand
+https://github.com/andrew-paglinawan/QuicksandFamily
+
+Fredoka
+Copyright 2016 The Fredoka Project Authors
+https://github.com/hafontia/Fredoka-One
+
+All three fonts are licensed under the SIL Open Font License 1.1.
+https://openfontlicense.org
+
+<b>Special thanks to all the asset creators!</b>

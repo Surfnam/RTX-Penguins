@@ -65,6 +65,14 @@ public class Pickup : MonoBehaviour
         if (kind == PickupKind.Coin)
         {
             inventory.AddCoins(amount);
+
+            PlayerController player = inventory.GetComponent<PlayerController>();
+
+            if (player != null)
+            {
+                player.totalCoinsCollected += amount;
+            }
+
             AudioManager.PlaySfx("coin");
         }
         else if (kind == PickupKind.MaxHeartUpgrade)

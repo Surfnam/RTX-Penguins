@@ -5,7 +5,10 @@ public enum NPCRewardType
 {
     None,
     Coins,
-    JumpBoostPotion
+    JumpBoostPotion,
+    HealthPotion,
+    InvisibilityPotion,
+    MaxHeartUpgrade
 }
 
 [RequireComponent(typeof(NavMeshAgent))]
@@ -27,12 +30,18 @@ public class LoreNPC : MonoBehaviour
     [Min(1)]
     public int dialogueNumber = 1;
 
+    [Header("Tutorial Settings")]
+    public bool isTutorialNPC = false;
+    public bool HasCompletedIntroduction { get; private set; } = false;
+
     [Header("Reward Settings")]
     public NPCRewardType kindReward = NPCRewardType.JumpBoostPotion;
     public NPCRewardType neutralReward = NPCRewardType.Coins;
     public NPCRewardType meanReward = NPCRewardType.None;
     public int coinAmount = 1;
     public Sprite potionIcon;
+    public Pickup healthPotion;
+    public Pickup invisibilityPotion;
 
     [HideInInspector]
     public NPCRewardType rewardType = NPCRewardType.None;
@@ -166,6 +175,11 @@ public class LoreNPC : MonoBehaviour
         isTalking = false;
     }
 
+    public void CompleteIntroduction()
+    {
+        HasCompletedIntroduction = true;
+    }
+
     public string GetRewardDialogue()
     {
         if (rewardGiven)
@@ -173,13 +187,22 @@ public class LoreNPC : MonoBehaviour
             return "It was lovely talking with you again! Stay safe out there, friend!";
         }
 
-        if (rewardType == NPCRewardType.Coins)
+        switch (rewardType)
         {
-            return "Thanks for stopping to talk! Here, take these coins. They might help you on your journey!";
-        }
-        else if (rewardType == NPCRewardType.JumpBoostPotion)
-        {
-            return "It's dangerous out there! Here, take this potion to help you on your journey. Good luck!";
+            case NPCRewardType.Coins:
+                return "Thanks for stopping to talk! Here, take these coins. They might help you on your journey!";
+
+            case NPCRewardType.JumpBoostPotion:
+                return "Here, take this potion. It will help you reach places you couldn't before!";
+
+            case NPCRewardType.HealthPotion:
+                return "The journey ahead is dangerous. Take this potion to restore your health!";
+
+            case NPCRewardType.InvisibilityPotion:
+                return "Sometimes it is better to avoid danger than confront it. Take this potion to sneak past the corrupted penguins!";
+
+            case NPCRewardType.MaxHeartUpgrade:
+                return "Your kindness shows great strength. Please accept this gift to make you stronger on your journey!";
         }
 
         return "Thanks for listening, friend! Stay safe out there!";
@@ -225,8 +248,36 @@ public class LoreNPC : MonoBehaviour
                 rewardGiven = true;
                 return true;
             }
+        }
+        else if (rewardType == NPCRewardType.HealthPotion)
+        {
+            if (healthPotion != null &&
+                inventory.TryAdd(healthPotion.ToSlot()))
+            {
+                rewardGiven = true;
+                return true;
+            }
+        }
+        else if (rewardType == NPCRewardType.InvisibilityPotion)
+        {
+            if (invisibilityPotion != null &&
+                inventory.TryAdd(invisibilityPotion.ToSlot()))
+            {
+                rewardGiven = true;
+                return true;
+            }
+        }
+        else if (rewardType == NPCRewardType.MaxHeartUpgrade)
+        {
+            PlayerController playerHealth =
+                player.GetComponent<PlayerController>();
 
-            return false;
+            if (playerHealth != null)
+            {
+                playerHealth.IncreaseMaxHearts();
+                rewardGiven = true;
+                return true;
+            }
         }
 
         return false;
