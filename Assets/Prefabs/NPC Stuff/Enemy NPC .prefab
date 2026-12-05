@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -30.61
+      value: -32.28
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalPosition.y
@@ -18,7 +18,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 34.96
+      value: 36.65
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       propertyPath: m_LocalRotation.w
@@ -70,6 +70,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2181571023260753269}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5609231999106152786}
   m_SourcePrefab: {fileID: 100100000, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
 --- !u!1 &7295960915122775982 stripped
 GameObject:
@@ -112,15 +115,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 0}
   areaCenter: {x: 0, y: 0, z: 0}
-  areaSize: {x: 10, y: 5, z: 10}
+  areaSize: {x: 5, y: 5, z: 12}
   patrolSpeed: 1.5
-  minWaitTime: 2
-  maxWaitTime: 5
+  minWaitTime: 1
+  maxWaitTime: 3
   chaseSpeed: 3.5
-  detectionDistance: 6
+  detectionDistance: 9
   damage: 10
   bounceDistance: 2
-  captureDistance: 1
+  captureDistance: 2
   attackCooldown: 2
   maxHearts: 1
   currHearts: 0
+--- !u!136 &5609231999106152786
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7295960915122775982}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.7
+  m_Height: 3
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
