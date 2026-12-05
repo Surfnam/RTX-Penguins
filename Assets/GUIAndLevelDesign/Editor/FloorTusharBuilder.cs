@@ -437,6 +437,8 @@ public static class FloorTusharBuilder
         {
             component.player = player;
             component.maxDistance = range;
+            component.secondsBetweenShots = 1.2f;
+            component.ballSpeed = 12f;
             EditorUtility.SetDirty(component);
         }
     }
