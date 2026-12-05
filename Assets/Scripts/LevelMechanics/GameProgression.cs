@@ -13,6 +13,7 @@ public static class GameProgression {
     public static int savedCoins = 0;
     public static InventorySlot[] savedSlots = new InventorySlot[5];
     public static bool hasSavedInventory = false;
+    public static bool hasShownStartMenu = false;
 
     public static void Reset()
     {
@@ -22,6 +23,7 @@ public static class GameProgression {
         savedCoins = 0;
         savedSlots = new InventorySlot[Inventory.SlotCount];
         hasSavedInventory = false;
+        hasShownStartMenu = false;
     }
 
     public static void SaveInventory(Inventory inv)
