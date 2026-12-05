@@ -133,7 +133,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   kind: 1
-  amount: 3
+  amount: 5
   itemName: Snowball
   icon: {fileID: 21300000, guid: 2fd3abefac17c487caa6f982e338f234, type: 3}
   consumable: 3

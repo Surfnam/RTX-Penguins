@@ -37,6 +37,7 @@ public class Inventory : MonoBehaviour
     private void Start()
     {
         menu = FindFirstObjectByType<PenguinMenuController>();
+        GameProgression.LoadInventory(this);
     }
 
     private void OnEnable()
@@ -250,6 +251,17 @@ public class Inventory : MonoBehaviour
         }
         OnChanged?.Invoke();
         return true;
+    }
+
+    public void SetSlot(int index, InventorySlot slot)
+    {
+        if (index < 0 || index >= SlotCount) return;
+        slots[index] = slot;
+    }
+
+    public void RefreshUI()
+    {
+        OnChanged?.Invoke();
     }
 
     private bool ApplyConsumable(ConsumableType type)

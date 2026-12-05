@@ -56,6 +56,15 @@ public class PenguinMenuController : MonoBehaviour
         {
             Debug.LogError("Jump potion icon is missing at Resources/Inventory/JumpPotionIcon.");
         }
+        if (!GameProgression.hasShownStartMenu)
+        {
+            GameProgression.hasShownStartMenu = true;
+            ApplyScreenState(ScreenState.Start);
+        }
+        else
+        {
+            ApplyScreenState(ScreenState.Playing);
+        }
         creditsFile = Resources.Load<TextAsset>("ThirdPartyCredits");
         ApplyScreenState(currentScreen);
     }

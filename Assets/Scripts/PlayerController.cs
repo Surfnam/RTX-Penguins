@@ -74,6 +74,10 @@ public class PlayerController : MonoBehaviour
         currentCheckpoint = transform.position;
         currHearts = maxHearts;
         OnPlayerHealthChanged?.Invoke(currHearts);
+
+        // persist unlocks across scenes
+        canDash = canDash || GameProgression.hasUnlockedDash;
+        canDoubleJump = canDoubleJump || GameProgression.hasUnlockedDoubleJump;
     }
 
     // Update is called once per frame
@@ -112,6 +116,17 @@ public class PlayerController : MonoBehaviour
             }
 
             return;
+        }
+        if (Input.GetKeyDown(KeyCode.F))
+        {
+            if (Physics.Raycast(transform.position + Vector3.up * 0.2f, Vector3.down, out RaycastHit hit, 3f))
+            {
+                Debug.Log($"Standing on: '{hit.collider.gameObject.name}' | Collider: {hit.collider.GetType().Name} | Layer: {LayerMask.LayerToName(hit.collider.gameObject.layer)}");
+            }
+            else
+            {
+                Debug.Log("Nothing detected directly beneath player.");
+            }
         }
 
         Vector3 finalVelocity = Vector3.zero;
