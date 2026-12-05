@@ -16,7 +16,7 @@ public static class NPCLore
 {
     public static string GetTutorialIntroduction()
     {
-        return "Hello Plengiun! I have an important task for you. Across our nation of Penguinland, something terrible is happening. New machines filled with metal are appearing, and some of our friends are turning red and becoming corrupted. The threat is getting larger and larger and there's a chance it might someday reach our special little village here. As the adventure penguin of the tribe, I need you to go across the land and collect all of the puzzle pieces that you find. When you finish, and bring them back here, I will be able to link them together to create a forcefield of protection over our village. This task is very important, so take some time to walk around the village and get used to moving and interacting with the world before you go. You can use the blue ice teleporter in each region to get around, but they will only work if you have collected all of the puzzle pieces of the region because they're for emergencies only. You can start by collecting the puzzle pieces of the village here, checking out the enemies that we have in containment at the far end of the village, and then start your journey. There will be other friendly penguins that you meet along the way, showing them kindness in these scary times will always benefit you. Good luck, our fate is in your hands. Come back to me if you have questions.";
+        return "Hello Plenguin! I have an important task for you. Across our nation of Penguinland, something terrible is happening. New machines filled with metal are appearing, and some of our friends are turning red and becoming corrupted. The threat is getting larger and larger and there's a chance it might someday reach our special little village here. As the adventure penguin of the tribe, I need you to go across the land and collect all of the puzzle pieces that you find. When you finish, and bring them back here, I will be able to link them together to create a forcefield of protection over our village. This task is very important, so take some time to walk around the village and get used to moving and interacting with the world before you go. You can use the blue ice teleporter in each region to get around, but they will only work if you have collected all of the puzzle pieces of the region because they're for emergencies only. You can start by collecting the puzzle pieces of the village here, checking out the enemies that we have in containment at the far end of the village, and then start your journey. There will be other friendly penguins that you meet along the way, showing them kindness in these scary times will always benefit you. Good luck, our fate is in your hands. Come back to me if you have questions.";
     }
 
     public static DialogueChoice[] GetTutorialChoices()
@@ -25,12 +25,12 @@ public static class NPCLore
         {
             new DialogueChoice(
                 "How do I move and jump?",
-                "Use W, A, S and D to move around, and use your mouse to look around. Press Space to jump. Practice your jumps here in the village!",
+                "Use W, A, S and D to move around, and use your mouse to look around. Press Space to jump. Practice your jumps here in the safety of our village!",
                 false),
 
             new DialogueChoice(
                 "How do I interact with things?",
-                "Walk close to an object or friendly penguin and press E when the interaction prompt appears.",
+                "Walk close to an object or friendly penguin and press E when the prompt appears.",
                 false),
 
             new DialogueChoice(
@@ -101,7 +101,64 @@ public static class NPCLore
         }
     }
 
+    public static string GetElderDialogue(int storyStage, bool hasEnoughTutorialPieces)
+    {
+        switch (storyStage)
+        {
+            case 0:
+                if (hasEnoughTutorialPieces)
+                {
+                    return "Incredible! You've gathered all the village puzzle pieces! I am channeling their energy to open the blue ice portal to the Glacial Frontier. Step through it, recover the puzzle pieces there, and return to me!";
+                }
+                return "Welcome back, Plenguin! Gather all of the puzzle pieces scattered around our village and bring them back to me so I can open the first portal.";
 
+            case 1:
+                return "The portal to the Glacial Frontier is open! Step through it, and recover the missing puzzle pieces. There's no time to waste, the force field must be built!";
+
+            case 2:
+                return "You recovered the pieces from the Glacial Frontier! I have infused their energy into your flippers: you have unlocked the DASH ability! Press LEFT SHIFT while moving to dash across wide gaps. I have also opened the portal to the Magma Caverns. Go recover the pieces within!";
+
+            case 3:
+                return "Remember: press LEFT SHIFT while moving to DASH! Enter the next portal whenever you are ready to recover the next set of puzzle pieces.";
+
+            case 4:
+                return "Amazing work conquering the Magma Caverns! Taking those pieces, I can now bestow upon you the DOUBLE JUMP ability! Press SPACE twice in mid-air to leap to high ledges. The final portal to the Frozen Summit is now open. Recover the last puzzle pieces to save Penguinland!";
+
+            case 5:
+                return "Use LEFT SHIFT to Dash and SPACE twice in mid-air to Double Jump! Enter the portal to recover the final puzzle pieces.";
+
+            case 6:
+            case 7:
+                return "You did it, Plenguin! Every puzzle piece across Penguinland has been restored, and our village forcefield is at full power! The dark metal machines can no longer harm our home. Thank you, hero! Feel free to revisit any portal across the realm whenever you wish.";
+
+            default:
+                return GetTutorialIntroduction();
+        }
+    }
+
+    public static DialogueChoice[] GetElderChoices(int storyStage)
+    {
+        if (storyStage <= 1)
+        {
+            return GetTutorialChoices();
+        }
+
+        return new DialogueChoice[]
+        {
+            new DialogueChoice(
+                "How do I use Dash and Double Jump?",
+                "Press LEFT SHIFT while moving to Dash forward across gaps. Once unlocked, press SPACE twice in mid-air to Double Jump!",
+                false),
+            new DialogueChoice(
+                "How do I use my inventory and potions?",
+                "Use number keys 1-5 to select a slot and Q to use it. Press E near items to pick them up. Jump boost jumps higher, health restores hearts, and invisibility hides you from enemies!",
+                false),
+            new DialogueChoice(
+                "How do I use the teleporters?",
+                "Collect all puzzle pieces in a region to unlock its blue ice teleporter back to the village. Once a portal in our hub is opened, you can revisit that region anytime!",
+                false)
+        };
+    }
     public static DialogueChoice[] GetChoices(int number)
     {
         switch (number)

@@ -31,8 +31,15 @@ public class LoreNPC : MonoBehaviour
     public int dialogueNumber = 1;
 
     [Header("Tutorial Settings")]
-    public bool isTutorialNPC = false;
     public bool HasCompletedIntroduction { get; private set; } = false;
+
+    [Header("Village Elder Hub Settings")]
+    public bool isVillageElder = false;
+    public int requiredTutorialPieces = 4;
+    public GameObject zoePortal;
+    public GameObject aryanPortal;
+    public GameObject sarvPortal;
+    public GameObject questMarker;
 
     [Header("Reward Settings")]
     public NPCRewardType kindReward = NPCRewardType.JumpBoostPotion;
@@ -93,6 +100,72 @@ public class LoreNPC : MonoBehaviour
             {
                 playerController.OnPlayerRespawn += ResetConversation;
             }
+        }
+
+        if (isVillageElder)
+        {
+            RefreshHubPortals();
+        }
+    }
+
+    public bool HasEnoughTutorialPieces()
+    {
+        if (player == null) return false;
+        PlayerPuzzlePiece puzzleInventory = player.GetComponent<PlayerPuzzlePiece>();
+        return puzzleInventory != null && puzzleInventory.GetPieceCount() >= requiredTutorialPieces;
+    }
+    public string GetAndAdvanceElderDialogue()
+    {
+        bool hasEnoughPieces = HasEnoughTutorialPieces();
+        int currentStage = GameProgression.storyStage;
+
+        string text = (currentStage == 0 && !HasCompletedIntroduction && !hasEnoughPieces)
+            ? NPCLore.GetTutorialIntroduction()
+            : NPCLore.GetElderDialogue(currentStage, hasEnoughPieces);
+
+        if (currentStage == 0)
+        {
+            HasCompletedIntroduction = true;
+            if (hasEnoughPieces)
+            {
+                PlayerPuzzlePiece pieces = player.GetComponent<PlayerPuzzlePiece>();
+                if (pieces != null) pieces.ClearInventory();
+                GameProgression.storyStage = 1;
+            }
+        }
+        else if (currentStage == 2)
+        {
+            GameProgression.storyStage = 3;
+            GameProgression.hasUnlockedDash = true;
+            if (playerController != null) playerController.canDash = true;
+        }
+        else if (currentStage == 4)
+        {
+            GameProgression.storyStage = 5;
+            GameProgression.hasUnlockedDoubleJump = true;
+            if (playerController != null) playerController.canDoubleJump = true;
+        }
+        else if (currentStage == 6)
+        {
+            GameProgression.storyStage = 7;
+        }
+
+        RefreshHubPortals();
+        return text;
+    }
+    public void RefreshHubPortals()
+    {
+        if (zoePortal != null) zoePortal.SetActive(GameProgression.storyStage >= 1);
+        if (aryanPortal != null) aryanPortal.SetActive(GameProgression.storyStage >= 3);
+        if (sarvPortal != null) sarvPortal.SetActive(GameProgression.storyStage >= 5);
+
+        if (isVillageElder && questMarker != null)
+        {
+            bool needsAttention = (GameProgression.storyStage == 0 ||
+                                   GameProgression.storyStage == 2 ||
+                                   GameProgression.storyStage == 4 ||
+                                   GameProgression.storyStage == 6);
+            questMarker.SetActive(needsAttention);
         }
     }
 

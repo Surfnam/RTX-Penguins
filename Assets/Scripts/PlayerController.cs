@@ -74,6 +74,10 @@ public class PlayerController : MonoBehaviour
         currentCheckpoint = transform.position;
         currHearts = maxHearts;
         OnPlayerHealthChanged?.Invoke(currHearts);
+
+        // persist unlocks across scenes
+        canDash = canDash || GameProgression.hasUnlockedDash;
+        canDoubleJump = canDoubleJump || GameProgression.hasUnlockedDoubleJump;
     }
 
     // Update is called once per frame
