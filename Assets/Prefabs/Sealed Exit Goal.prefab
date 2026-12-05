@@ -348,6 +348,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3720024892684876721}
+  - component: {fileID: -2082838027654883152}
   m_Layer: 0
   m_Name: Sealed Exit Goal
   m_TagString: Untagged
@@ -375,6 +376,23 @@ Transform:
   - {fileID: 4468124003827226110}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &-2082838027654883152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4496040531513438233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6abd9e9cc39b4426e99d1d1314a52e54, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerPieces: {fileID: 0}
+  portal: {fileID: 0}
+  portalRenderer: {fileID: 0}
+  lockedMaterial: {fileID: 0}
+  unlockedMaterial: {fileID: 0}
 --- !u!1 &8384733793433777252
 GameObject:
   m_ObjectHideFlags: 0

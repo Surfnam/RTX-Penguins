@@ -14,7 +14,8 @@ public class PenguinMenuController : MonoBehaviour
         Win,
         Lose,
         PermaLose,
-        Shop
+        Shop,
+        Credits
     }
     [SerializeField] private ScreenState currentScreen = ScreenState.Start;
 
@@ -37,7 +38,9 @@ public class PenguinMenuController : MonoBehaviour
     private bool hasShownHealthPotion = false;
     private bool hasShownInvisPotion = false;
     private const float PickupMessageDuration = 3.5f;
-
+    private TextAsset creditsFile;
+    private Vector2 creditsScrollPosition = Vector2.zero;
+    private GUIStyle creditsStyle;
     public ScreenState CurrentScreen => currentScreen;
     public bool IsGameplayActive => currentScreen == ScreenState.Playing;
 
@@ -48,7 +51,7 @@ public class PenguinMenuController : MonoBehaviour
         {
             Debug.LogError("Jump potion icon is missing at Resources/Inventory/JumpPotionIcon.");
         }
-
+        creditsFile = Resources.Load<TextAsset>("ThirdPartyCredits");
         ApplyScreenState(currentScreen);
     }
 
@@ -104,6 +107,10 @@ public class PenguinMenuController : MonoBehaviour
             else if (currentScreen == ScreenState.Shop)
             {
                 ApplyScreenState(shopReturnScreen);
+            }
+            else if (currentScreen == ScreenState.Credits)
+            {
+                ApplyScreenState(ScreenState.Start);
             }
         }
     }
@@ -218,6 +225,9 @@ public class PenguinMenuController : MonoBehaviour
             case ScreenState.Shop:
                 DrawShop();
                 break;
+            case ScreenState.Credits:
+                DrawCreditsMenu();
+                break;
         }
         GUILayout.EndArea();
     }
@@ -227,16 +237,26 @@ public class PenguinMenuController : MonoBehaviour
         GUILayout.Label("RTX PENGUINS", titleStyle);
         GUILayout.Label("LABYRINTH ASCENT", subtitleStyle);
         GUILayout.FlexibleSpace();
+
         if (ClickButton("BEGIN ASCENT", buttonStyle, GUILayout.Height(58f)))
         {
             ApplyScreenState(ScreenState.Playing);
         }
         GUILayout.Space(14f);
+
         if (ClickButton("SETTINGS", buttonStyle, GUILayout.Height(58f)))
         {
             OpenSettings(ScreenState.Start);
         }
         GUILayout.Space(14f);
+
+        if (ClickButton("CREDITS & LICENSES", buttonStyle, GUILayout.Height(58f)))
+        {
+            creditsScrollPosition = Vector2.zero;
+            ApplyScreenState(ScreenState.Credits);
+        }
+        GUILayout.Space(14f);
+
         if (ClickButton("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
         {
             QuitGame();
@@ -334,6 +354,42 @@ public class PenguinMenuController : MonoBehaviour
         if (ClickButton("BACK", buttonStyle, GUILayout.Height(58f)))
         {
             ApplyScreenState(settingsReturnScreen);
+        }
+    }
+    
+    private void DrawCreditsMenu()
+    {
+        GUILayout.Label("CREDITS", titleStyle);
+        GUILayout.Label("THE TEAM BEHIND THE LABYRINTH", subtitleStyle);
+        GUILayout.Space(20f);
+
+        creditsStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.UpperLeft,
+            fontSize = 16,
+            wordWrap = true,
+            richText = true,
+            normal = { textColor = Color.white }
+        };
+
+        creditsScrollPosition = GUILayout.BeginScrollView(
+            creditsScrollPosition, GUILayout.ExpandHeight(true));
+
+        if (creditsFile != null)
+        {
+            GUILayout.Label(creditsFile.text, creditsStyle);
+        }
+        else
+        {
+            GUILayout.Label("Credits file not found.", creditsStyle);
+        }
+
+        GUILayout.EndScrollView();
+        GUILayout.Space(14f);
+
+        if (ClickButton("BACK", buttonStyle, GUILayout.Height(58f)))
+        {
+            ApplyScreenState(ScreenState.Start);
         }
     }
 

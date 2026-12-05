@@ -27,6 +27,10 @@ public class LoreNPC : MonoBehaviour
     [Min(1)]
     public int dialogueNumber = 1;
 
+    [Header("Tutorial Settings")]
+    public bool isTutorialNPC = false;
+    public bool HasCompletedIntroduction { get; private set; } = false;
+
     [Header("Reward Settings")]
     public NPCRewardType kindReward = NPCRewardType.JumpBoostPotion;
     public NPCRewardType neutralReward = NPCRewardType.Coins;
@@ -164,6 +168,11 @@ public class LoreNPC : MonoBehaviour
     public void EndDialogue()
     {
         isTalking = false;
+    }
+
+    public void CompleteIntroduction()
+    {
+        HasCompletedIntroduction = true;
     }
 
     public string GetRewardDialogue()
