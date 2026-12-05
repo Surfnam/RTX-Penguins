@@ -131,6 +131,10 @@ public class NPCDialogueUI : MonoBehaviour
         {
             CloseDialogue();
         }
+        else if (choices.Length == 0)
+        {
+            CloseDialogue();
+        }
         else if (showingRewardDialogue)
         {
             // Wait for the player to accept or leave.
