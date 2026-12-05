@@ -161,7 +161,6 @@ public class PlayerController : MonoBehaviour
         if (animator != null)
         {
             animator.SetFloat("Speed", newPosition.magnitude);
-            Debug.Log("new speed: " + newPosition.magnitude);
         }
 
         return finalMoveVel;
@@ -183,7 +182,6 @@ public class PlayerController : MonoBehaviour
                 velocity.y = Mathf.Sqrt(baseJumpHeight * -2f * gravity);
                 AudioManager.PlaySfx("jump");
                 if (animator != null) animator.SetTrigger("Jump");
-                Debug.Log("i am able to jump");
             }
             else if (canDoubleJump && !hasDoubleJumped)
             {
