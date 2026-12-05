@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using Unity.AI.Navigation;
 using UnityEngine;
 
 // Frozen-cave floor: a descending ice stair, a stalactite corridor, stepping stones over lava, a turret-guarded
@@ -9,8 +10,16 @@ public static class FloorIceCaveBuilder
 {
     private const string ScenePath = "Assets/Scenes/FloorIceCave.unity";
     private const string MaterialFolder = "Assets/GUIAndLevelDesign/Materials";
+    private const string BaseScenePath = "Assets/Scenes/LabyrinthFloorZoe-textured.unity";
     private const string CheckpointPrefab = "Assets/Prefabs/Checkpoint.prefab";
-    private const string TurretBallPrefab = "Assets/Prefabs/Turret Ball.prefab";
+    private const string TurretPrefab = "Assets/Prefabs/Turrets/Turret.prefab";
+    private const string KindNpcPrefab = "Assets/Prefabs/NPC Stuff/Kind NPC.prefab";
+    private const string EnemyNpcPrefab = "Assets/Prefabs/NPC Stuff/Enemy NPC .prefab";
+    private const string DialogueUiPrefab = "Assets/Prefabs/NPC Stuff/NPC Dialogue UI.prefab";
+    private const string VolumePrefab = "Assets/Prefabs/Global Volume.prefab";
+    private const string MountainsPrefab = "Assets/Prefabs/Mountain/Mountains South.prefab";
+    private const string GlacierPrefab = "Assets/Prefabs/Distant Ice Shelf.prefab";
+    private static readonly string[] BaseRootsToRemove = { "LABYRINTH_LEVEL_FLOOR_01", "Main Ice Block", "Cube (1)", "Mountains", "NPCs" };
 
     [MenuItem("RTX Penguins/Build Ice Cave Floor")]
     public static void BuildFloor()
@@ -20,7 +29,21 @@ public static class FloorIceCaveBuilder
             AssetDatabase.CreateFolder("Assets/GUIAndLevelDesign", "Materials");
         }
 
-        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(BaseScenePath) == null)
+        {
+            Debug.LogError($"Missing {BaseScenePath}. Run 'git pull origin main' first so teammates' scenes and prefabs are present.");
+            return;
+        }
+
+        // Start from a teammate's finished scene so the player model, camera, menu, UI and lighting match theirs.
+        AssetDatabase.DeleteAsset(ScenePath);
+        AssetDatabase.CopyAsset(BaseScenePath, ScenePath);
+        EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        foreach (string rootName in BaseRootsToRemove)
+        {
+            GameObject old = GameObject.Find(rootName);
+            if (old != null) Object.DestroyImmediate(old);
+        }
 
         Material ice = GetMaterial("IceCave_Ice", new Color(0.55f, 0.85f, 0.95f), 0.8f);
         Material rock = GetMaterial("IceCave_Rock", new Color(0.12f, 0.14f, 0.2f), 0.2f);
@@ -83,11 +106,11 @@ public static class FloorIceCaveBuilder
 
         CreateExit(new Vector3(0f, 10.15f, 72f), rock, goal, root.transform);
         PlacePickups(pickups);
-        GameObject player = CreatePlayerAndCamera();
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        player.transform.position = new Vector3(0f, 9.5f, -28f);
         PlaceCheckpoint(new Vector3(8f, 3.6f, 12.5f), root.transform);
         PlaceCheckpoint(new Vector3(0f, 5.6f, 48f), root.transform);
-        CreateTurret(new Vector3(-8f, 8f, 40f), player, rock, root.transform);
-        new GameObject("Menu System", typeof(PenguinMenuController));
+        AddFeatureKit(root.transform, platforms, player);
 
         RenderSettings.fog = true;
         RenderSettings.fogColor = new Color(0.05f, 0.1f, 0.16f);
@@ -135,6 +158,12 @@ public static class FloorIceCaveBuilder
 
         ThirdPersonCamera camera = Object.FindFirstObjectByType<ThirdPersonCamera>();
         Require(camera != null && camera.player != null, "Camera is not connected to the player.");
+
+        Require(Object.FindObjectsByType<LoreNPC>(FindObjectsSortMode.None).Length >= 2, "Expected at least 2 lore NPCs.");
+        Require(Object.FindObjectsByType<EnemyNPC>(FindObjectsSortMode.None).Length >= 1, "Expected at least 1 enemy NPC.");
+        Require(Object.FindFirstObjectByType<NPCDialogueUI>() != null, "Missing NPC Dialogue UI.");
+        NavMeshSurface surface = Object.FindFirstObjectByType<NavMeshSurface>();
+        Require(surface != null && surface.navMeshData != null, "NavMesh is not baked.");
 
         Debug.Log("ICE CAVE FLOOR VALIDATION PASSED");
     }
@@ -196,56 +225,104 @@ public static class FloorIceCaveBuilder
         checkpoint.transform.position = position;
     }
 
-    private static void CreateTurret(Vector3 position, GameObject player, Material material, Transform parent)
+    private static GameObject Spawn(string path, Vector3 position, Transform parent)
     {
-        GameObject head = Box("Turret Head", position, new Vector3(1.2f, 1.2f, 1.2f), material, parent);
-        Object.DestroyImmediate(head.GetComponent<Collider>());
-        Turret turret = head.AddComponent<Turret>();
-        turret.player = player;
-        turret.ballPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(TurretBallPrefab);
-        turret.maxDistance = 10f;
-        turret.secondsBetweenShots = 2.5f;
-        turret.ballSpeed = 8f;
+        GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (asset == null)
+        {
+            Debug.LogWarning($"Missing prefab {path}");
+            return null;
+        }
+        GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+        instance.transform.SetParent(parent);
+        instance.transform.position = position;
+        return instance;
     }
 
-    private static GameObject CreatePlayerAndCamera()
+    private static void SetObjectField(Object target, string field, Object value)
     {
-        GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        player.name = "PlayerObject (Sarv Controller Reference)";
-        player.transform.position = new Vector3(0f, 9.5f, -28f);
-        Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
-        CharacterController character = player.AddComponent<CharacterController>();
-        character.height = 2f;
-        character.radius = 0.5f;
-        player.tag = "Player";
-        player.AddComponent<PlayerController>();
-        player.AddComponent<Inventory>();
-        player.AddComponent<InventoryHUD>();
-        player.AddComponent<PlayerPuzzlePiece>();
-        player.GetComponent<Renderer>().sharedMaterial = GetMaterial("IceCave_Player", new Color(0.04f, 0.05f, 0.07f), 0.25f);
+        SerializedObject so = new SerializedObject(target);
+        SerializedProperty property = so.FindProperty(field);
+        if (property == null) return;
+        // Fields may be typed GameObject or a component; match what the field expects.
+        if (value is GameObject go && property.type.Contains("Transform")) value = go.transform;
+        property.objectReferenceValue = value;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
 
-        GameObject beak = Box("Beak", player.transform.position + new Vector3(0f, 0.25f, 0.48f), new Vector3(0.35f, 0.2f, 0.35f), GetMaterial("IceCave_Beak", new Color(1f, 0.55f, 0.05f), 0.3f), player.transform);
-        Object.DestroyImmediate(beak.GetComponent<Collider>());
+    private static void ConfigureNpc(GameObject npc, GameObject player, int dialogue, int coins)
+    {
+        if (npc == null) return;
+        LoreNPC lore = npc.GetComponentInChildren<LoreNPC>();
+        if (lore == null) return;
+        lore.player = player;
+        lore.areaCenter = npc.transform.position;
+        lore.areaSize = new Vector3(6f, 2f, 6f);
+        lore.dialogueNumber = dialogue;
+        lore.coinAmount = coins;
+        EditorUtility.SetDirty(lore);
+    }
 
-        GameObject cameraObject = new GameObject("Main Camera");
-        cameraObject.tag = "MainCamera";
-        cameraObject.transform.position = new Vector3(0f, 15f, -36f);
-        Camera camera = cameraObject.AddComponent<Camera>();
-        camera.fieldOfView = 65f;
-        camera.clearFlags = CameraClearFlags.SolidColor;
-        camera.backgroundColor = new Color(0.03f, 0.06f, 0.1f);
-        ThirdPersonCamera follow = cameraObject.AddComponent<ThirdPersonCamera>();
-        follow.player = player.transform;
-        follow.offset = new Vector3(0f, 5.5f, -8f);
-        cameraObject.AddComponent<AudioListener>();
+    private static void AddFeatureKit(Transform root, Transform platforms, GameObject player)
+    {
+        Transform kit = NewGroup("Feature_Kit", root);
+        Transform npcs = NewGroup("NPCs", kit);
 
-        GameObject lightObject = new GameObject("Directional Light");
-        lightObject.transform.rotation = Quaternion.Euler(50f, 30f, 0f);
-        Light light = lightObject.AddComponent<Light>();
-        light.type = LightType.Directional;
-        light.intensity = 1.1f;
-        light.color = new Color(0.7f, 0.88f, 1f);
-        return player;
+        Spawn(DialogueUiPrefab, Vector3.zero, kit);
+        Spawn(VolumePrefab, Vector3.zero, kit);
+        Spawn(MountainsPrefab, new Vector3(0f, 0f, 120f), kit);
+        Spawn(GlacierPrefab, new Vector3(0f, 0f, 160f), kit);
+
+        // Friendly penguins: one in the cave mouth, one on the mid island.
+        ConfigureNpc(Spawn(KindNpcPrefab, new Vector3(-3f, 3.6f, 2f), npcs), player, 5, 1);
+        ConfigureNpc(Spawn(KindNpcPrefab, new Vector3(-2f, 5.6f, 48f), npcs), player, 6, 2);
+
+        // Hostile penguin patrolling the cave floor.
+        GameObject enemy = Spawn(EnemyNpcPrefab, new Vector3(4f, 3.6f, 0f), npcs);
+        if (enemy != null)
+        {
+            EnemyNPC brain = enemy.GetComponentInChildren<EnemyNPC>();
+            if (brain != null)
+            {
+                brain.player = player;
+                brain.areaCenter = enemy.transform.position;
+                brain.areaSize = new Vector3(8f, 2f, 6f);
+                EditorUtility.SetDirty(brain);
+            }
+        }
+
+        // Turret guarding the ice bridge from its pillar.
+        GameObject turret = Spawn(TurretPrefab, new Vector3(-8f, 7.5f, 40f), kit);
+        if (turret != null)
+        {
+            Turret component = turret.GetComponentInChildren<Turret>();
+            if (component != null)
+            {
+                SetObjectField(component, "player", player);
+                component.maxDistance = 10f;
+            }
+        }
+
+        BakeNavMesh(platforms);
+    }
+
+    private static void BakeNavMesh(Transform platforms)
+    {
+        NavMeshSurface surface = Object.FindFirstObjectByType<NavMeshSurface>();
+        if (surface == null)
+        {
+            Debug.LogWarning("No NavMeshSurface in the base scene; NPCs will not path.");
+            return;
+        }
+
+        // Bake only the walkable platforms so lava and walls are not walkable for enemies.
+        surface.transform.position = Vector3.zero;
+        platforms.SetParent(surface.transform, true);
+        surface.RemoveData();
+        surface.navMeshData = null;
+        surface.collectObjects = CollectObjects.Children;
+        surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
+        surface.BuildNavMesh();
     }
 
     private static void CreateExit(Vector3 position, Material wall, Material goal, Transform parent)
