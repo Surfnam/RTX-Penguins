@@ -6,6 +6,13 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Inventory))]
 public class InventoryHUD : MonoBehaviour
 {
+    private PlayerController player;
+    private Sprite heartFullSprite;
+    private Sprite heartEmptySprite;
+    private RectTransform heartsPanel;
+    private PenguinMenuController menu;
+    private GameObject objectiveRoot;
+    private readonly System.Collections.Generic.List<Image> heartImages = new System.Collections.Generic.List<Image>();
     private const float SlotSize = 72f;
     private const float SlotGap = 8f;
     private const float BorderWidth = 3f;
@@ -40,6 +47,9 @@ public class InventoryHUD : MonoBehaviour
     private Transform canvas;
     private readonly SlotView[] slotViews = new SlotView[Inventory.SlotCount];
     private Text coinsText;
+    private Text puzzlePiecesText;
+    private PlayerPuzzlePiece playerPieces;
+    public MenuStateTrigger exitPortal;
     private GameObject boostBar;
     private RectTransform boostFill;
     private Text boostTime;
@@ -50,9 +60,15 @@ public class InventoryHUD : MonoBehaviour
 
     private void Awake()
     {
+        menu = FindFirstObjectByType<PenguinMenuController>();
         inventory = GetComponent<Inventory>();
         jumpBoost = GetComponent<JumpBoost>();
+        player = GetComponent<PlayerController>();
+        playerPieces = GetComponent<PlayerPuzzlePiece>();
         font = Resources.Load<Font>("Inventory/Silkscreen");
+        heartFullSprite = Resources.Load<Sprite>("Inventory/HeartFullIcon");
+        heartEmptySprite = Resources.Load<Sprite>("Inventory/HeartEmptyIcon");
+
         BuildCanvas();
     }
 
@@ -71,6 +87,8 @@ public class InventoryHUD : MonoBehaviour
     {
         UpdateBoost();
         UpdatePrompt();
+        UpdateHearts();
+        UpdatePuzzlePieces();
     }
 
     private void Refresh()
@@ -127,6 +145,30 @@ public class InventoryHUD : MonoBehaviour
 
     private void UpdatePrompt()
     {
+        LoreNPC[] npcs = FindObjectsByType<LoreNPC>(FindObjectsSortMode.None);
+        foreach (LoreNPC npc in npcs){
+            if (npc.IsPlayerNear){
+                if (npc.IsTalking){
+                    prompt.gameObject.SetActive(false);
+                    return;
+                }
+                Camera camera = Camera.main;
+                if (camera != null){
+                    Vector3 npcScreen = camera.WorldToScreenPoint(npc.transform.position + Vector3.up * 2f);
+                    prompt.gameObject.SetActive(npcScreen.z > 0f);
+                    if (npcScreen.z > 0f){
+                        prompt.position = npcScreen;
+                        promptChip.SetActive(true);
+                        promptKey.text = "E";
+                        promptLabel.text = "Talk";
+                    }
+                }
+                else{
+                    prompt.gameObject.SetActive(false);
+                }
+                return;
+            }
+        }
         Pickup pickup = inventory.FindNearbyPickup();
         Camera view = Camera.main;
         Vector3 screen = pickup != null && view != null ? view.WorldToScreenPoint(pickup.transform.position + Vector3.up) : Vector3.back;
@@ -160,10 +202,91 @@ public class InventoryHUD : MonoBehaviour
         BuildCoins();
         BuildBoostBar();
         BuildPrompt();
+        BuildObj();
+        BuildPuzzlePieces();
+        BuildHearts();
 
         Text hint = MakeText("Hint", canvas, 16, HintColor, TextAnchor.LowerRight);
         Place(hint.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 100f), new Vector2(392f, 20f));
         hint.text = $"1 to {Inventory.SlotCount} select   {inventory.useKey} use";
+    }
+
+    private void BuildObj()
+    {
+        objectiveRoot = new GameObject("Objective", typeof(RectTransform));
+        objectiveRoot.transform.SetParent(canvas, false);
+        RectTransform rect = (RectTransform)objectiveRoot.transform;
+        Place(rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -20f), new Vector2(560f, 24f));
+
+        Text label = MakeText("Label", rect, 18, TextColor, TextAnchor.MiddleLeft);
+        Fill(label.rectTransform, 0f);
+        label.text = "FLOOR 01  •  FIND THE FOUR PIECE MARKERS";
+    }
+
+    private void BuildPuzzlePieces()
+    {
+        puzzlePiecesText = MakeText("PuzzlePieces", canvas, 18, TextColor, TextAnchor.MiddleLeft);
+        Place(puzzlePiecesText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -48f), new Vector2(400f, 24f));
+    }
+
+    private void BuildHearts()
+    {
+        Image border = MakeImage("Health", canvas, LineColor);
+        heartsPanel = border.rectTransform;
+        Place(heartsPanel, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -82f), new Vector2(130f, 62f));
+
+        Image background = MakeImage("Background", heartsPanel, PanelColor);
+        Fill(background.rectTransform, 2f);
+
+        Text healthTitle = MakeText("HealthTitle", heartsPanel, 14, HintColor, TextAnchor.UpperLeft);
+        Place(healthTitle.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -6f), new Vector2(100f, 18f));
+        healthTitle.text = "HEALTH";
+    }
+    private void UpdateHearts()
+    {
+        if (player == null || heartsPanel == null) return;
+
+        int max = Mathf.Max(1, player.maxHearts);
+        int curr = Mathf.Clamp(player.currHearts, 0, max);
+
+        while (heartImages.Count < max)
+        {
+            int index = heartImages.Count;
+            Image heart = MakeImage($"Heart_{index}", heartsPanel, Color.white);
+            Place(heart.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f + index * 32f, 0f), new Vector2(26f, 26f));
+            heartImages.Add(heart);
+        }
+
+        heartsPanel.sizeDelta = new Vector2(108f + max * 32f, 62f);
+
+        for (int i = 0; i < heartImages.Count; i++)
+        {
+            heartImages[i].gameObject.SetActive(i < max);
+            heartImages[i].sprite = i < curr ? heartFullSprite : heartEmptySprite;
+        }
+    }
+
+    private void UpdatePuzzlePieces()
+    {
+        if (playerPieces == null || exitPortal == null)
+        {
+            puzzlePiecesText.gameObject.SetActive(false);
+            return;
+        }
+
+        puzzlePiecesText.gameObject.SetActive(true);
+        int collectedPieces = playerPieces.GetPieceCount();
+        int totalPieces = exitPortal.requiredPieces;
+        puzzlePiecesText.text = $"PUZZLE PIECES: {collectedPieces} / {totalPieces}";
+
+        if (collectedPieces >= totalPieces)
+        {
+            puzzlePiecesText.color = Color.green;
+        }
+        else
+        {
+            puzzlePiecesText.color = TextColor;
+        }
     }
 
     private SlotView BuildSlot(int index, float x)

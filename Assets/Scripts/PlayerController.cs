@@ -1,10 +1,12 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
     private CharacterController controller;
+    private Transform movementCamera;
     public Animator animator;
 
     // movement variables
@@ -31,6 +33,11 @@ public class PlayerController : MonoBehaviour
     private float dashTimer = 0f;
     private float nextDashTime = 0f;
 
+    [Header("Player Health")]
+    public int maxHearts = 3;
+    public int currHearts;
+    public event Action<int> OnPlayerHealthChanged;
+
     // event actions
     public event Action OnPlayerDeath;
     public event Action OnPlayerRespawn;
@@ -40,23 +47,41 @@ public class PlayerController : MonoBehaviour
     public Vector3 startPoint;
     public float killZThreshold = -15f;
 
+    //NPC dialogue
+    public bool isInDialogue = false;
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
+
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        Camera mainCamera = Camera.main;
+        if (mainCamera != null)
+        {
+            movementCamera = mainCamera.transform;
+        }
+
         // save starting point and checkpoint
         startPoint = transform.position;
         currentCheckpoint = transform.position;
+        currHearts = maxHearts;
+        OnPlayerHealthChanged?.Invoke(currHearts);
     }
 
     // Update is called once per frame
     void Update()
     {
+        //Checking if the player is in dialogue
+        if (isInDialogue)
+        {
+            return;
+        }
+
         // check if player fell off the map
         if (transform.position.y < killZThreshold)
         {
@@ -76,6 +101,14 @@ public class PlayerController : MonoBehaviour
         {
             velocity.y = -2f;
             hasDoubleJumped = false;
+        }
+
+        if (isInDialogue){
+            if (animator != null){
+                animator.SetFloat("Speed", 0f);
+            }
+
+            return;
         }
 
         Vector3 finalVelocity = Vector3.zero;
@@ -103,12 +136,22 @@ public class PlayerController : MonoBehaviour
         float hor = Input.GetAxisRaw("Horizontal");
         float vert = Input.GetAxisRaw("Vertical");
 
-        Vector3 finalMoveVel = new Vector3(0, 0, 0);
-        Vector3 newPosition = new Vector3(hor, 0f, vert).normalized;
+        Vector3 cameraForward = movementCamera != null ? movementCamera.forward : Vector3.forward;
+        Vector3 cameraRight = movementCamera != null ? movementCamera.right : Vector3.right;
+        cameraForward.y = 0f;
+        cameraRight.y = 0f;
+        cameraForward.Normalize();
+        cameraRight.Normalize();
 
-        if (newPosition.magnitude >= 0.1f)
+        Vector3 newPosition = (cameraRight * hor + cameraForward * vert).normalized;
+        Vector3 finalMoveVel = Vector3.zero;
+
+        if (newPosition.sqrMagnitude >= 0.01f)
         {
-            transform.forward = Vector3.Slerp(transform.forward, newPosition, Time.deltaTime * 15f);
+            if (movementCamera == null)
+            {
+                transform.forward = Vector3.Slerp(transform.forward, newPosition, Time.deltaTime * 15f);
+            }
             finalMoveVel = newPosition * moveSpeed;
         }
 
@@ -207,22 +250,61 @@ public class PlayerController : MonoBehaviour
 
     public void Die()
     {
+        // decrement curr player health on death
+        currHearts--;
+        OnPlayerHealthChanged?.Invoke(currHearts);
+
         AudioManager.PlaySfx("death");
 
         // trigger death event so inventory drops coins
         OnPlayerDeath?.Invoke();
 
-        // need to disable controller before teleporting
-        controller.enabled = false;
-        transform.position = currentCheckpoint;
-        controller.enabled = true;
+        // teleport back to checkpoint iff currHearts > 0
+        if (currHearts > 0)
+        {
+            // need to disable controller before teleporting
+            controller.enabled = false;
+            transform.position = currentCheckpoint;
+            controller.enabled = true;
 
-        // drop the fall speed so respawning does not play a landing sound or carry momentum
-        velocity = Vector3.zero;
-        wasGrounded = true;
+            // drop the fall speed so respawning does not play a landing sound or carry momentum
+            velocity = Vector3.zero;
+            wasGrounded = true;
 
-        // fire respawn event
-        OnPlayerRespawn?.Invoke();
+             // fire respawn event
+            OnPlayerRespawn?.Invoke();
+        } else
+        {
+            PenguinMenuController menuController = FindFirstObjectByType<PenguinMenuController>();
+            if (menuController != null)
+            {
+                menuController.ShowPermanentLose();
+            } else
+            {
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }
+            
+        }
+    }
+
+    public bool Heal(int amount = 1)
+    {
+        if (currHearts >= maxHearts)
+        {
+            return false;
+        }
+
+        currHearts += amount;
+        OnPlayerHealthChanged?.Invoke(currHearts);
+        return true;
+    }
+
+    public void IncreaseMaxHearts()
+    {
+        maxHearts += 1;
+        currHearts += 1;
+        OnPlayerHealthChanged?.Invoke(currHearts);
+
     }
 
     public void ResetPosition()

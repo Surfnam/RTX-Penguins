@@ -13,6 +13,7 @@ public class PenguinMenuController : MonoBehaviour
         Paused,
         Win,
         Lose,
+        PermaLose,
         Shop
     }
     [SerializeField] private ScreenState currentScreen = ScreenState.Start;
@@ -24,9 +25,18 @@ public class PenguinMenuController : MonoBehaviour
     private GUIStyle buttonStyle;
     private GUIStyle panelStyle;
     private GUIStyle labelStyle;
+    private GUIStyle leftLabelStyle;
     private Inventory shopInventory;
     private Sprite jumpPotionIcon;
     private string shopMessage = "";
+    private PlayerController cachedPlayer;
+
+    private string pickupMessage = "";
+    private float pickupMessageTimer = 0f;
+    private bool hasShownJumpPotion = false;
+    private bool hasShownHealthPotion = false;
+    private bool hasShownInvisPotion = false;
+    private const float PickupMessageDuration = 3.5f;
 
     public ScreenState CurrentScreen => currentScreen;
     public bool IsGameplayActive => currentScreen == ScreenState.Playing;
@@ -42,13 +52,38 @@ public class PenguinMenuController : MonoBehaviour
         ApplyScreenState(currentScreen);
     }
 
+    private void QuitGame()
+    {
+        Application.Quit();
+    }
+
     private void OnDestroy()
     {
         Time.timeScale = 1f;
     }
 
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus || currentScreen != ScreenState.Playing)
+        {
+            return;
+        }
+
+        cachedPlayer ??= FindFirstObjectByType<PlayerController>();
+        if (cachedPlayer == null || !cachedPlayer.isInDialogue)
+        {
+            Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.Locked;
+        }
+    }
+
     private void Update()
     {
+        if (pickupMessageTimer > 0f)
+        {
+            pickupMessageTimer -= Time.unscaledDeltaTime;
+        }
+
         // sent every frame because the AudioManager is created after this object's Awake
         AudioManager.SetMenuOpen(currentScreen != ScreenState.Playing);
 
@@ -101,6 +136,47 @@ public class PenguinMenuController : MonoBehaviour
         }
     }
 
+    public void ShowPermanentLose()
+    {
+        if (currentScreen == ScreenState.Playing)
+        {
+            AudioManager.PlayStinger("lose");
+            ApplyScreenState(ScreenState.PermaLose);
+        }
+    }
+
+    public void ShowPickupMessage(string message)
+    {
+        pickupMessage = message;
+        pickupMessageTimer = PickupMessageDuration;
+    }
+
+    public void NotifyJumpPotionPickup()
+    { 
+        if (!hasShownJumpPotion)
+        {
+            hasShownJumpPotion = true;
+            ShowPickupMessage("JUMP POTION ACQUIRED! USE IT TO BOOST YOUR JUMP HEIGHT");
+        }
+    }
+
+    public void NotifyHealthPotionPickup()
+    {
+        if (!hasShownHealthPotion)
+        {
+            hasShownHealthPotion = true;
+            ShowPickupMessage("HEALTH POTION ACQUIRED! USE IT TO HEAL 1 HEART");
+        }
+    }
+    public void NotifyInvisPotionPickup()
+    {
+        if (!hasShownInvisPotion)
+        {
+            hasShownInvisPotion = true;
+            ShowPickupMessage("INVISIBILITY POTION ACQUIRED! USE IT TO SNEAK PAST ENEMIES");
+        }
+    }
+
     private void OnGUI()
     {
         BuildStyles();
@@ -112,7 +188,10 @@ public class PenguinMenuController : MonoBehaviour
         }
 
         DrawDimmer();
-        Rect panel = new Rect((Screen.width - 520f) * 0.5f, (Screen.height - 500f) * 0.5f, 520f, 500f);
+        float panelWidth = 580f;
+        float panelHeight = 650f;
+
+        Rect panel = new Rect((Screen.width - panelWidth) * 0.5f, (Screen.height - panelHeight) * 0.5f, panelWidth, panelHeight);
         GUI.Box(panel, GUIContent.none, panelStyle);
 
         GUILayout.BeginArea(new Rect(panel.x + 55f, panel.y + 42f, panel.width - 110f, panel.height - 84f));
@@ -132,6 +211,9 @@ public class PenguinMenuController : MonoBehaviour
                 break;
             case ScreenState.Lose:
                 DrawEndMenu(false);
+                break;
+            case ScreenState.PermaLose:
+                DrawPermaLoseMenu();
                 break;
             case ScreenState.Shop:
                 DrawShop();
@@ -154,15 +236,52 @@ public class PenguinMenuController : MonoBehaviour
         {
             OpenSettings(ScreenState.Start);
         }
+        GUILayout.Space(14f);
+        if (ClickButton("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
+        {
+            QuitGame();
+        }
         GUILayout.FlexibleSpace();
-        GUILayout.Label("WASD  MOVE     SPACE  JUMP     ESC  PAUSE", labelStyle);
+        GUILayout.Label("WASD  MOVE     MOUSE  LOOK     SPACE  JUMP     ESC  PAUSE", labelStyle);
     }
 
     private void DrawPauseMenu()
     {
         GUILayout.Label("PAUSED", titleStyle);
         GUILayout.Label("THE LABYRINTH WAITS", subtitleStyle);
+
+        GUILayout.Space(12f);
+
+        cachedPlayer ??= FindFirstObjectByType<PlayerController>();
+        var moveControls = new System.Collections.Generic.List<string>
+        {
+            "WASD: MOVE",
+            "MOUSE: LOOK",
+            "SPACE: JUMP"
+        };
+        if (cachedPlayer?.canDash == true)
+        {
+            moveControls.Add("SHIFT: DASH");
+        }
+        if (cachedPlayer?.canDoubleJump == true)
+        {
+            moveControls.Add("SPACE X2: DOUBLE JUMP");
+        }
+        if (cachedPlayer?.canCrouch == true)
+        {
+            moveControls.Add("C: CROUCH");
+        }
+
+        GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
+        GUILayout.Label(string.Join("\n", moveControls), leftLabelStyle);
+        GUILayout.Space(36f);
+        GUILayout.Label("E: PICK UP\n1-5: SELECT\nQ: USE", leftLabelStyle);
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+
+        GUILayout.Space(10f);
+
         if (ClickButton("RESUME", buttonStyle, GUILayout.Height(58f)))
         {
             ApplyScreenState(ScreenState.Playing);
@@ -176,6 +295,11 @@ public class PenguinMenuController : MonoBehaviour
         if (ClickButton("RESTART LEVEL", buttonStyle, GUILayout.Height(58f)))
         {
             ReloadLevel();
+        }
+        GUILayout.Space(14f);
+        if (GUILayout.Button("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
+        {
+            QuitGame();
         }
         GUILayout.FlexibleSpace();
     }
@@ -252,7 +376,33 @@ public class PenguinMenuController : MonoBehaviour
                 ApplyScreenState(ScreenState.Playing);
             }
         }
-        
+        GUILayout.Space(14f);
+        if (GUILayout.Button("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
+        {
+            QuitGame();
+        }
+        GUILayout.FlexibleSpace();
+    }
+    private void DrawPermaLoseMenu()
+    {
+        GUILayout.Label("EXPEDITION LOST", titleStyle);
+        GUILayout.Label("THE LABYRINTH CLAIMS ANOTHER", subtitleStyle);
+        GUILayout.Space(30f);
+        GUILayout.FlexibleSpace();
+        GUILayout.Label("This attempt was ended prematurely.", labelStyle);
+        GUILayout.Space(30f);
+
+        if (ClickButton("RETRY LEVEL", buttonStyle, GUILayout.Height(60f)))
+        {
+            ReloadLevel();
+        }
+
+        GUILayout.Space(14f);
+        if (ClickButton("QUIT GAME", buttonStyle, GUILayout.Height(58f)))
+        {
+            QuitGame();
+        }
+
         GUILayout.FlexibleSpace();
     }
 
@@ -298,8 +448,31 @@ public class PenguinMenuController : MonoBehaviour
 
     private void DrawHud()
     {
-        GUI.Label(new Rect(24f, 18f, 460f, 36f), "FLOOR 01  •  FIND THE FOUR PIECE MARKERS", labelStyle);
-        GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
+        if (cachedPlayer == null)
+        {
+            cachedPlayer = FindFirstObjectByType<PlayerController>();
+        }
+
+        //GUI.Label(new Rect(24f, 18f, 460f, 36f), "FLOOR 01  •  FIND THE FOUR PIECE MARKERS", labelStyle);
+
+        // int hearts = cachedPlayer != null ? cachedPlayer.currHearts : 3;
+        // string heartString = "HEALTH: " + new string('♥', Mathf.Max(0, hearts));
+        
+        // GUI.Label(new Rect(24f, 54f, 200f, 30f), heartString, labelStyle);
+        //GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
+
+
+        if (pickupMessageTimer > 0f)
+        {
+            float bannerWidth = 640f;
+            float bannerHeight = 50f;
+            float bannerX = (Screen.width - bannerWidth) * 0.5f;
+            float bannerY = 64f;
+
+            Rect bannerRect = new Rect(bannerX, bannerY, bannerWidth, bannerHeight);
+            GUI.Box(bannerRect, GUIContent.none, panelStyle);
+            GUI.Label(bannerRect, pickupMessage, labelStyle);
+        }
     }
 
     private void OpenSettings(ScreenState returnScreen)
@@ -351,7 +524,7 @@ public class PenguinMenuController : MonoBehaviour
         }
     }
 
-    private void ReloadLevel()
+    public void ReloadLevel()
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -395,6 +568,8 @@ public class PenguinMenuController : MonoBehaviour
 
     private void BuildStyles()
     {
+        Font pixelFont = Resources.Load<Font>("Inventory/Silkscreen");
+
         if (titleStyle != null)
         {
             return;
@@ -403,29 +578,38 @@ public class PenguinMenuController : MonoBehaviour
         titleStyle = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
-            fontSize = 42,
+            fontSize = 36,
             fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(0.25f, 0.9f, 1f) }
+            normal = { textColor = new Color(0.25f, 0.9f, 1f) },
+            font = pixelFont
         };
         subtitleStyle = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
             fontSize = 17,
             fontStyle = FontStyle.Bold,
-            normal = { textColor = new Color(0.75f, 0.84f, 0.9f) }
+            normal = { textColor = new Color(0.75f, 0.84f, 0.9f) },
+            font = pixelFont
         };
         labelStyle = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
             fontSize = 15,
             fontStyle = FontStyle.Bold,
-            normal = { textColor = Color.white }
+            normal = { textColor = Color.white },
+            font = pixelFont
         };
+        leftLabelStyle = new GUIStyle(labelStyle)
+        {
+            alignment = TextAnchor.UpperLeft
+        };
+        
         buttonStyle = new GUIStyle(GUI.skin.button)
         {
             alignment = TextAnchor.MiddleCenter,
             fontSize = 18,
             fontStyle = FontStyle.Bold,
+            font = pixelFont,
             normal = { textColor = Color.white, background = MakeTexture(new Color(0.05f, 0.2f, 0.3f, 0.98f)) },
             hover = { textColor = Color.white, background = MakeTexture(new Color(0.08f, 0.42f, 0.54f, 1f)) },
             active = { textColor = Color.white, background = MakeTexture(new Color(0.1f, 0.58f, 0.68f, 1f)) }
