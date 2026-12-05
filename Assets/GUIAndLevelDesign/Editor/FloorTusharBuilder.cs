@@ -42,8 +42,6 @@ public static class FloorTusharBuilder
     private static readonly string[] RemoveByName = { "LABYRINTH_LEVEL_FLOOR_01", "Main Ice Block", "Cube (1)", "Mountains", "NPCs" };
     private static readonly string[] RemoveBySource = { "Checkpoint", "Enemy NPC", "Distant Ice Shelf", "Glacier", "Turret", "Mountain", "Resources/Inventory" };
 
-    private static bool loggedWallSize;
-
     [MenuItem("RTX Penguins/Build Tushar Cave Floor")]
     public static void BuildFloor()
     {
@@ -65,7 +63,6 @@ public static class FloorTusharBuilder
         AssetDatabase.CopyAsset(BaseScenePath, ScenePath);
         EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         ClearBaseLevel();
-        loggedWallSize = false;
 
         Material water = GetMaterial("Tushar_Water", new Color(0.1f, 0.45f, 0.75f), 0.9f);
         Material gem = GetMaterial("Tushar_Gem", new Color(1f, 0.58f, 0.06f), 0.7f);
@@ -186,12 +183,7 @@ public static class FloorTusharBuilder
         Slab("Ice Bridge", parent, 0f, 72f, 3f, 16f, FloorY, false);
         Slab("Exit Hall", parent, 0f, 88f, 24f, 16f, FloorY, false);
 
-        GameObject plaza = Instance(StartPlazaPrefab, parent);
-        if (plaza != null)
-        {
-            plaza.transform.rotation = Pad04Rotation;
-            plaza.transform.position = new Vector3(0f, FloorY + 0.07f, -30f);
-        }
+        Pad(StartPlazaPrefab, Pad04Rotation, "Start Plaza", parent, 0f, -30f, FloorY + 0.05f, 10f);
     }
 
     private static void BuildPads(Transform parent)
@@ -572,16 +564,33 @@ public static class FloorTusharBuilder
         go.transform.position += new Vector3(cx - b.center.x, y - currentY, cz - b.center.z);
     }
 
-    // A walkway tile stretched to cover a rectangle; flip=true turns it over to make a ceiling.
+    // Scales each local axis of go so its world-space bounds match target (x, y, z). Works for any axis-aligned rotation.
+    private static void FitAxes(GameObject go, Vector3 target)
+    {
+        Bounds b = RenderBounds(go);
+        Quaternion rotation = go.transform.rotation;
+        Vector3 scale = go.transform.localScale;
+        for (int i = 0; i < 3; i++)
+        {
+            Vector3 unit = Vector3.zero;
+            unit[i] = 1f;
+            Vector3 world = rotation * unit;
+            int axis = 0;
+            if (Mathf.Abs(world.y) > Mathf.Abs(world[axis])) axis = 1;
+            if (Mathf.Abs(world.z) > Mathf.Abs(world[axis])) axis = 2;
+            if (b.size[axis] > 0.0001f) scale[i] *= target[axis] / b.size[axis];
+        }
+        go.transform.localScale = scale;
+    }
+
+    // A walkway tile stretched to cover a rectangle (1 unit thick); flip=true turns it over to make a ceiling.
     private static GameObject Slab(string name, Transform parent, float cx, float cz, float sx, float sz, float topY, bool flip)
     {
         GameObject go = Instance(WalkwayPrefab, parent);
         if (go == null) return null;
         go.name = name;
         go.transform.rotation = flip ? Quaternion.Euler(180f, 0f, 0f) : Quaternion.identity;
-        Bounds b = RenderBounds(go);
-        Vector3 s = go.transform.localScale;
-        go.transform.localScale = new Vector3(s.x * sx / b.size.x, s.y, s.z * sz / b.size.z);
+        FitAxes(go, new Vector3(sx, 1f, sz));
         AlignBounds(go, cx, cz, topY, true);
         return go;
     }
@@ -598,7 +607,11 @@ public static class FloorTusharBuilder
         return go;
     }
 
-    // A straight wall from (x1,z1) to (x2,z2): rock-stone pieces tiled along the line and scaled to the wall height.
+    // A straight wall from (x1,z1) to (x2,z2): rock-stone pieces tiled along the line and fitted to the wall size.
+    // The visible pieces have no colliders; one invisible box per wall does the blocking so the size is predictable.
+    private const float WallThickness = 2f;
+    private const float WallPieceLength = 8f;
+
     private static void Wall(string name, Transform parent, float x1, float z1, float x2, float z2, float height, bool solid = true)
     {
         Vector3 from = new Vector3(x1, 0f, z1);
@@ -607,40 +620,46 @@ public static class FloorTusharBuilder
         if (length < 0.01f) return;
         dir /= length;
 
-        GameObject probe = Instance(WallPrefab, parent);
-        if (probe == null) return;
-        probe.transform.rotation = StoneRotation;
-        Bounds pb = RenderBounds(probe);
-        Object.DestroyImmediate(probe);
-
-        bool runsAlongX = pb.size.x >= pb.size.z;
-        Vector3 axis = runsAlongX ? Vector3.right : Vector3.forward;
-        float scale = height / pb.size.y;
-        float pieceLength = (runsAlongX ? pb.size.x : pb.size.z) * scale;
-        if (!loggedWallSize)
-        {
-            loggedWallSize = true;
-            Debug.Log($"Rock wall piece at scale 1 measures {pb.size}; scaled to {height:0.0} tall it is {pieceLength:0.0} long.");
-        }
-
-        float yaw = Vector3.SignedAngle(axis, dir, Vector3.up);
-        int count = Mathf.Max(1, Mathf.CeilToInt(length / (pieceLength * 0.9f)));
+        int count = Mathf.Max(1, Mathf.CeilToInt(length / WallPieceLength));
+        float pieceLength = length / count * 1.08f;
+        bool runsAlongX = Mathf.Abs(dir.x) > Mathf.Abs(dir.z);
         Transform group = NewGroup(name, parent);
+
         for (int i = 0; i < count; i++)
         {
             GameObject piece = Instance(WallPrefab, group);
+            if (piece == null) return;
             piece.name = $"{name} {i + 1}";
+            piece.transform.rotation = StoneRotation;
+
+            // Turn the piece so its long side follows the wall, then fit it to run x thickness x height.
+            Bounds natural = RenderBounds(piece);
+            bool pieceRunsAlongX = natural.size.x >= natural.size.z;
+            Vector3 pieceAxis = pieceRunsAlongX ? Vector3.right : Vector3.forward;
+            float yaw = Vector3.SignedAngle(pieceAxis, dir, Vector3.up);
             piece.transform.rotation = Quaternion.AngleAxis(yaw, Vector3.up) * StoneRotation;
-            piece.transform.localScale *= scale;
+            Vector3 target = new Vector3(
+                runsAlongX ? pieceLength : WallThickness,
+                height,
+                runsAlongX ? WallThickness : pieceLength);
+            FitAxes(piece, target);
+
             Vector3 center = from + dir * (length * (i + 0.5f) / count);
             AlignBounds(piece, center.x, center.z, FloorY, false);
-            if (!solid)
+            foreach (Collider collider in piece.GetComponentsInChildren<Collider>())
             {
-                foreach (Collider collider in piece.GetComponentsInChildren<Collider>())
-                {
-                    Object.DestroyImmediate(collider);
-                }
+                Object.DestroyImmediate(collider);
             }
+        }
+
+        if (solid)
+        {
+            GameObject blocker = new GameObject($"{name} Collider");
+            blocker.transform.SetParent(group, false);
+            Vector3 mid = from + dir * (length * 0.5f);
+            blocker.transform.position = new Vector3(mid.x, FloorY + height * 0.5f, mid.z);
+            BoxCollider box = blocker.AddComponent<BoxCollider>();
+            box.size = runsAlongX ? new Vector3(length, height, WallThickness) : new Vector3(WallThickness, height, length);
         }
     }
 
