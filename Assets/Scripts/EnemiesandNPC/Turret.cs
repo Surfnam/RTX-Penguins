@@ -144,4 +144,9 @@ public class Turret : MonoBehaviour
             }
         }
     }
+
+    void OnTriggerEnter(Collider other)
+    {
+        CheckItemHit(other.gameObject);
+    }
 }

@@ -2,8 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-public enum ConsumableType { JumpBoost, HealthPotion, Invisibility }
-
+public enum ConsumableType { JumpBoost, HealthPotion, Invisibility, Snowball }
 public class InventorySlot
 {
     public string itemName;
@@ -27,7 +26,7 @@ public class Inventory : MonoBehaviour
     public KeyCode useKey = KeyCode.Q;
     public KeyCode pickupKey = KeyCode.E;
     public float pickupRange = 1.5f;
-
+    public GameObject snowballPrefab;
     public event Action OnChanged;
 
     public int SelectedSlot { get; private set; }
@@ -273,6 +272,32 @@ public class Inventory : MonoBehaviour
                 }
             case ConsumableType.Invisibility:
                 GetComponent<Invisibility>().Activate();
+                return true;
+            case ConsumableType.Snowball:
+                if (snowballPrefab == null) return false;
+
+                Vector3 spawnPos = transform.position + transform.forward * 1.0f + Vector3.up * 0.8f;
+                Vector3 throwDir = transform.forward;
+
+                float bestScore = 0.5f;
+                Transform bestTarget = null;
+                foreach (Collider hit in Physics.OverlapSphere(transform.position, 15f))
+                {
+                    if (hit.GetComponent<EnemyNPC>() != null || hit.GetComponent<Turret>() != null)
+                    {
+                        Vector3 toTarget = (hit.bounds.center - spawnPos).normalized;
+                        float alignment = Vector3.Dot(transform.forward, toTarget);
+                        if (alignment > bestScore)
+                        {
+                            bestScore = alignment;
+                            bestTarget = hit.transform;
+                            throwDir = toTarget;
+                        }
+                    }
+                }
+
+                GameObject proj = Instantiate(snowballPrefab, spawnPos, Quaternion.LookRotation(throwDir));
+                proj.GetComponent<Rigidbody>().linearVelocity = throwDir * 20f + Vector3.up * 2.5f;
                 return true;
         }
         return false;

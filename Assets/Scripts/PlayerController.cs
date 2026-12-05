@@ -46,6 +46,9 @@ public class PlayerController : MonoBehaviour
     public Vector3 currentCheckpoint;
     public Vector3 startPoint;
     public float killZThreshold = -15f;
+    public int totalDeaths = 0;
+    public int totalCoinsCollected = 0;
+    public int finalPuzzlePieces = 0;
 
     //NPC dialogue
     public bool isInDialogue = false;
@@ -158,7 +161,6 @@ public class PlayerController : MonoBehaviour
         if (animator != null)
         {
             animator.SetFloat("Speed", newPosition.magnitude);
-            Debug.Log("new speed: " + newPosition.magnitude);
         }
 
         return finalMoveVel;
@@ -180,7 +182,6 @@ public class PlayerController : MonoBehaviour
                 velocity.y = Mathf.Sqrt(baseJumpHeight * -2f * gravity);
                 AudioManager.PlaySfx("jump");
                 if (animator != null) animator.SetTrigger("Jump");
-                Debug.Log("i am able to jump");
             }
             else if (canDoubleJump && !hasDoubleJumped)
             {
@@ -250,6 +251,22 @@ public class PlayerController : MonoBehaviour
 
     public void Die()
     {
+        if (currHearts <= 0)
+        {
+            return;
+        }
+
+        totalDeaths++;
+
+        if (currHearts == 1)
+        {
+            PlayerPuzzlePiece pieces = GetComponent<PlayerPuzzlePiece>();
+
+            if (pieces != null)
+            {
+                finalPuzzlePieces = pieces.GetPieceCount();
+            }
+        }
         // decrement curr player health on death
         currHearts--;
         OnPlayerHealthChanged?.Invoke(currHearts);

@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7757281365712065256}
   - component: {fileID: 1788951352249528623}
+  - component: {fileID: 577657672432431877}
   m_Layer: 0
   m_Name: Turret
   m_TagString: Untagged
@@ -53,11 +54,34 @@ MonoBehaviour:
   turretHead: {fileID: 6791932749545686795}
   barrelPivot: {fileID: 5553385569050755535}
   firePoint: {fileID: 1344578578577343582}
-  secondsBetweenShots: 2
-  maxDistance: 10
-  ballSpeed: 10
+  secondsBetweenShots: 0.3
+  maxDistance: 20
+  ballSpeed: 20
   damage: 10
   rotationSpeed: 90
+  maxHearts: 1
+  currHearts: 0
+--- !u!65 &577657672432431877
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1130016745050355373}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 4, y: 4.5, z: 4}
+  m_Center: {x: 0.5, y: -1, z: 0}
 --- !u!1 &1288857877789795927
 GameObject:
   m_ObjectHideFlags: 0
@@ -83,7 +107,7 @@ Transform:
   m_GameObject: {fileID: 1288857877789795927}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.024000168, y: 0.05099964, z: 2.5599995}
+  m_LocalPosition: {x: -0.024000168, y: 0.05099964, z: 3.03}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -336,7 +360,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 2.2441993, y: 0.32802746, z: 2.2411969}
   m_Center: {x: 0, y: 0.15903826, z: 0}
@@ -436,7 +460,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 2.2793603, y: 1.4116218, z: 1.077897}
   m_Center: {x: 0.00000023841858, y: -0.14676979, z: 0.4388199}
@@ -526,7 +550,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 1
   m_CookingOptions: 30

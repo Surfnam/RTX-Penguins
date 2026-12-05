@@ -14,6 +14,57 @@ public class DialogueChoice
 
 public static class NPCLore
 {
+    public static string GetTutorialIntroduction()
+    {
+        return "Hello Plengiun! I have an important task for you. Across our nation of Penguinland, something terrible is happening. New machines filled with metal are appearing, and some of our friends are turning red and becoming corrupted. The threat is getting larger and larger and there's a chance it might someday reach our special little village here. As the adventure penguin of the tribe, I need you to go across the land and collect all of the puzzle pieces that you find. When you finish, and bring them back here, I will be able to link them together to create a forcefield of protection over our village. This task is very important, so take some time to walk around the village and get used to moving and interacting with the world before you go. You can use the blue ice teleporter in each region to get around, but they will only work if you have collected all of the puzzle pieces of the region because they're for emergencies only. You can start by collecting the puzzle pieces of the village here, checking out the enemies that we have in containment at the far end of the village, and then start your journey. There will be other friendly penguins that you meet along the way, showing them kindness in these scary times will always benefit you. Good luck, our fate is in your hands. Come back to me if you have questions.";
+    }
+
+    public static DialogueChoice[] GetTutorialChoices()
+    {
+        return new DialogueChoice[]
+        {
+            new DialogueChoice(
+                "How do I move and jump?",
+                "Use W, A, S and D to move around, and use your mouse to look around. Press Space to jump. Practice your jumps here in the village!",
+                false),
+
+            new DialogueChoice(
+                "How do I interact with things?",
+                "Walk close to an object or friendly penguin and press E when the interaction prompt appears.",
+                false),
+
+            new DialogueChoice(
+                "How do I use my inventory?",
+                "Use the number keys to select an inventory slot. Press Q to use the selected item. Press E near an item to pick it up.",
+                false),
+
+            new DialogueChoice(
+                "What do the potions do?",
+                "Jump boost potions allow you to jump higher, health potions restore health, and invisibility potions help you sneak past enemies. Use them wisely!",
+                false),
+
+            new DialogueChoice(
+                "How do I deal with enemies?",
+                "Corrupted penguins will chase you if they notice you, and metal machines can shoot at you. You can fight back or try to avoid them. Practice carefully with the enemies in containment.",
+                false),
+
+            new DialogueChoice(
+                "What happens if I get hurt?",
+                "Keep an eye on your hearts. If you get hurt, you may be sent back to your last checkpoint. If you lose all your hearts, you will have to start your attempt again.",
+                false),
+
+            new DialogueChoice(
+                "How do I use the teleporters?",
+                "Collect all the puzzle pieces in your current region to unlock its blue ice teleporter. Keep an eye on your puzzle piece counter!",
+                false),
+
+            new DialogueChoice(
+                "Why should I talk to other penguins?",
+                "Listen to their stories and show them kindness. Some may give you useful information, coins, or potions.",
+                false)
+        };
+    }
+
     public static string GetDialogue(int number)
     {
         switch (number)

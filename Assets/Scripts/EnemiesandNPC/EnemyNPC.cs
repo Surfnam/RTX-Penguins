@@ -249,5 +249,10 @@ public class EnemyNPC : MonoBehaviour
             }
         }
     }
+
+    void OnTriggerEnter(Collider other)
+    {
+        CheckItemHit(other.gameObject);
+    }
 }
 

@@ -5,6 +5,7 @@ TagManager:
   serializedVersion: 3
   tags:
   - DashPickup
+  - WeaponItem
   layers:
   - Default
   - TransparentFX
