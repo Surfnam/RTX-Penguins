@@ -7,7 +7,7 @@ using UnityEngine;
 
 // Frozen cave level for Tushar. It starts from the newest teammate scene (player model, camera, menu, UI, lighting),
 // then builds a fully enclosed cave out of the same prefabs the other floors use (walkway, rock walls, jump pads).
-// Routes: a safe west grotto (with a hidden alcove behind an illusory wall), a guarded east grotto, and a center chasm
+// Routes: a safe west grotto , a guarded east grotto, and a center chasm
 // crossed on jump pads. All three meet in the north cavern, which leads over an ice bridge to the exit.
 // Build with RTX Penguins > Build Tushar Cave Floor, check with RTX Penguins > Validate Tushar Cave Floor.
 public static class FloorTusharBuilder
@@ -88,11 +88,12 @@ public static class FloorTusharBuilder
 
         // Freezing water: the chasm and the pit under the ice bridge.
         WaterHazard("Chasm Water", new Vector3(0f, -5f, 27f), new Vector3(20f, 2f, 18f), water, hazards);
+        WaterHazard("Alcove Water", new Vector3(-52f, -5f, 24f), new Vector3(21f, 2f, 15f), water, hazards);
         WaterHazard("Bridge Water", new Vector3(0f, -5f, 72f), new Vector3(16f, 2f, 16f), water, hazards);
         WaterHazard("Deep Water", new Vector3(0f, -9f, 40f), new Vector3(220f, 2f, 220f), water, hazards);
 
         PuzzleMarker("Piece Marker 01 - West Grotto", new Vector3(-36f, FloorY + 1.7f, 31f), gem, markers);
-        PuzzleMarker("Piece Marker 02 - Hidden Alcove", new Vector3(-46f, FloorY + 1.7f, 24f), gem, markers);
+        PuzzleMarker("Piece Marker 02 - Frozen Alcove", new Vector3(-59f, 3.0f + 1.7f, 24f), gem, markers);
         PuzzleMarker("Piece Marker 03 - East Grotto", new Vector3(36f, FloorY + 1.7f, 31f), gem, markers);
         PuzzleMarker("Piece Marker 04 - Summit Ledge", new Vector3(33f, 7.5f + 1.7f, 57f), gem, markers);
 
@@ -184,7 +185,13 @@ public static class FloorTusharBuilder
         // West: tunnel, grotto, hidden alcove.
         Slab("West Tunnel", parent, -26f, 6f, 12f, 12f, FloorY, false);
         Slab("West Grotto", parent, -30f, 24f, 20f, 24f, FloorY, false);
-        Slab("Hidden Alcove", parent, -45f, 24f, 10f, 12f, FloorY, false);
+        // Alcove: a visible archway in the west grotto's far wall, then stepping stones over freezing water to the last piece.
+        Slab("Alcove Entry", parent, -41.75f, 24f, 3.5f, 6f, FloorY, false);
+        Slab("Alcove Stone 1", parent, -46f, 24f, 2.6f, 2.6f, 1.0f, false);
+        Slab("Alcove Stone 2", parent, -49f, 27.5f, 2.6f, 2.6f, 1.5f, false);
+        Slab("Alcove Stone 3", parent, -52f, 24.5f, 2.6f, 2.6f, 2.0f, false);
+        Slab("Alcove Stone 4", parent, -55f, 27f, 2.6f, 2.6f, 2.5f, false);
+        Slab("Alcove Platform", parent, -59f, 24f, 5f, 6f, 3.0f, false);
 
         // East: tunnel and grotto.
         Slab("East Tunnel", parent, 26f, 6f, 12f, 12f, FloorY, false);
@@ -241,16 +248,17 @@ public static class FloorTusharBuilder
         Wall("Chasm West", parent, -10f, 18f, -10f, 36f, h);
         Wall("Chasm East", parent, 10f, 18f, 10f, 36f, h);
 
-        // West tunnel and grotto. The gap at z 22..26 in the grotto's far wall is the hidden alcove entrance.
+        // West tunnel and grotto. The open archway at z 22..26 in the far wall leads to the alcove.
         Wall("West Tunnel South", parent, -32f, 0f, -20f, 0f, h);
         Wall("West Tunnel West", parent, -32f, 0f, -32f, 12f, h);
         Wall("West Grotto East", parent, -20f, 12f, -20f, 36f, h);
         Wall("West Grotto Far A", parent, -40f, 12f, -40f, 22f, h);
         Wall("West Grotto Far B", parent, -40f, 26f, -40f, 36f, h);
-        Wall("Illusory Wall", parent, -40f, 22f, -40f, 26f, h, false);
-        Wall("Alcove North", parent, -50f, 30f, -40f, 30f, h);
-        Wall("Alcove South", parent, -50f, 18f, -40f, 18f, h);
-        Wall("Alcove West", parent, -50f, 18f, -50f, 30f, h);
+        Wall("Alcove North", parent, -62f, 32f, -40f, 32f, h);
+        Wall("Alcove South", parent, -62f, 16f, -40f, 16f, h);
+        Wall("Alcove West", parent, -62f, 16f, -62f, 32f, h);
+        Wall("Alcove Far A", parent, -40f, 16f, -40f, 18f, h);
+        Wall("Alcove Far B", parent, -40f, 30f, -40f, 32f, h);
 
         // East tunnel and grotto.
         Wall("East Tunnel South", parent, 20f, 0f, 32f, 0f, h);
@@ -283,7 +291,7 @@ public static class FloorTusharBuilder
         Slab("Ceiling Hub", parent, 0f, 6f, 44f, 28f, RoomCeiling, true);
         Slab("Ceiling West Tunnel", parent, -26f, 6f, 16f, 16f, RoomCeiling, true);
         Slab("Ceiling West Grotto", parent, -30f, 24f, 24f, 28f, RoomCeiling, true);
-        Slab("Ceiling Alcove", parent, -45f, 24f, 14f, 16f, RoomCeiling, true);
+        Slab("Ceiling Alcove", parent, -51f, 24f, 26f, 20f, RoomCeiling, true);
         Slab("Ceiling East Tunnel", parent, 26f, 6f, 16f, 16f, RoomCeiling, true);
         Slab("Ceiling East Grotto", parent, 30f, 24f, 24f, 28f, RoomCeiling, true);
         Slab("Ceiling Chasm", parent, 0f, 27f, 24f, 22f, RoomCeiling, true);
@@ -299,15 +307,15 @@ public static class FloorTusharBuilder
         AddCaveLight(new Vector3(0f, 7f, -30f), ice, 22f, 4f, parent);
         AddCaveLight(new Vector3(0f, 7f, 6f), ice, 30f, 5f, parent);
         AddCaveLight(new Vector3(-28f, 6f, 20f), ice, 24f, 4f, parent);
-        AddCaveLight(new Vector3(-46f, 5f, 24f), warm, 14f, 5f, parent);
+        AddCaveLight(new Vector3(-52f, 7f, 24f), warm, 22f, 5f, parent);
         AddCaveLight(new Vector3(28f, 6f, 20f), ice, 24f, 4f, parent);
         AddCaveLight(new Vector3(0f, 9f, 27f), ice, 22f, 5f, parent);
         AddCaveLight(new Vector3(-20f, 9f, 50f), ice, 30f, 5f, parent);
         AddCaveLight(new Vector3(20f, 9f, 50f), ice, 30f, 5f, parent);
         AddCaveLight(new Vector3(33f, 12f, 57f), warm, 16f, 5f, parent);
         AddCaveLight(new Vector3(18f, 8f, 48f), warm, 14f, 4f, parent);
-        // A faint warm glow leaking through the illusory wall hints at the hidden alcove.
-        AddCaveLight(new Vector3(-38.5f, 3f, 24f), warm, 7f, 3f, parent);
+        // Warm glow marks the alcove archway.
+        AddCaveLight(new Vector3(-39f, 4f, 24f), warm, 10f, 5f, parent);
         AddCaveLight(new Vector3(0f, 6f, 72f), ice, 20f, 4f, parent);
         AddCaveLight(new Vector3(0f, 7f, 90f), new Color(0.3f, 1f, 0.55f), 24f, 6f, parent);
     }
@@ -324,10 +332,12 @@ public static class FloorTusharBuilder
             ("CoinPickup", new Vector3(-26f, FloorY + 1.2f, 6f)),
             ("CoinPickup", new Vector3(-30f, FloorY + 1.2f, 20f)),
             ("CoinPickup", new Vector3(-26f, FloorY + 1.2f, 30f)),
-            ("CoinPickup", new Vector3(-44f, FloorY + 1.2f, 21f)),
-            ("CoinPickup", new Vector3(-44f, FloorY + 1.2f, 27f)),
-            ("MaxHeartPickup", new Vector3(-47f, FloorY + 1.2f, 28f)),
-            ("InvisPotionPickup", new Vector3(-47f, FloorY + 1.2f, 20f)),
+            ("CoinPickup", new Vector3(-46f, 1.0f + 1.2f, 24f)),
+            ("CoinPickup", new Vector3(-49f, 1.5f + 1.2f, 27.5f)),
+            ("CoinPickup", new Vector3(-52f, 2.0f + 1.2f, 24.5f)),
+            ("CoinPickup", new Vector3(-55f, 2.5f + 1.2f, 27f)),
+            ("MaxHeartPickup", new Vector3(-60.5f, 3.0f + 1.2f, 26.5f)),
+            ("InvisPotionPickup", new Vector3(-60.5f, 3.0f + 1.2f, 21.5f)),
             ("CoinPickup", new Vector3(14f, FloorY + 1.2f, 6f)),
             ("CoinPickup", new Vector3(30f, FloorY + 1.2f, 22f)),
             ("CoinPickup", new Vector3(0f, 1f + 1.2f, 22f)),
@@ -727,7 +737,7 @@ public static class FloorTusharBuilder
         (float cx, float cz, float sx, float sz, float ceiling)[] rooms =
         {
             (0f, -30f, 24f, 16f, RoomCeiling), (0f, -14f, 12f, 16f, RoomCeiling), (0f, 6f, 40f, 24f, RoomCeiling),
-            (-26f, 6f, 12f, 12f, RoomCeiling), (-30f, 24f, 20f, 24f, RoomCeiling), (-45f, 24f, 10f, 12f, RoomCeiling),
+            (-26f, 6f, 12f, 12f, RoomCeiling), (-30f, 24f, 20f, 24f, RoomCeiling), (-51f, 24f, 22f, 16f, RoomCeiling),
             (26f, 6f, 12f, 12f, RoomCeiling), (30f, 24f, 20f, 24f, RoomCeiling), (0f, 50f, 80f, 28f, CavernCeiling),
             (0f, 72f, 16f, 16f, RoomCeiling), (0f, 88f, 24f, 16f, RoomCeiling),
         };
