@@ -62,6 +62,21 @@ public class PenguinMenuController : MonoBehaviour
         Time.timeScale = 1f;
     }
 
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus || currentScreen != ScreenState.Playing)
+        {
+            return;
+        }
+
+        cachedPlayer ??= FindFirstObjectByType<PlayerController>();
+        if (cachedPlayer == null || !cachedPlayer.isInDialogue)
+        {
+            Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.Locked;
+        }
+    }
+
     private void Update()
     {
         if (pickupMessageTimer > 0f)
@@ -227,7 +242,7 @@ public class PenguinMenuController : MonoBehaviour
             QuitGame();
         }
         GUILayout.FlexibleSpace();
-        GUILayout.Label("WASD  MOVE     SPACE  JUMP     ESC  PAUSE", labelStyle);
+        GUILayout.Label("WASD  MOVE     MOUSE  LOOK     SPACE  JUMP     ESC  PAUSE", labelStyle);
     }
 
     private void DrawPauseMenu()
@@ -241,6 +256,7 @@ public class PenguinMenuController : MonoBehaviour
         var moveControls = new System.Collections.Generic.List<string>
         {
             "WASD: MOVE",
+            "MOUSE: LOOK",
             "SPACE: JUMP"
         };
         if (cachedPlayer?.canDash == true)

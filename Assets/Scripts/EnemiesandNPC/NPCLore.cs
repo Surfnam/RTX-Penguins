@@ -41,7 +41,10 @@ public static class NPCLore
 
             case 8:
                 return "Oh dear, oh goodness. I don't know what to do! Have you noticed how hot it has been recently? Ever since those metal things started appearing, the ice is melting and I've even seen fire appear! The world seems quite dangerous these days.";
-            
+
+            case 9:
+                return "Watch out for what is behind this wall!";
+
             default:
                 return GetDialogue(1);
         }
@@ -187,6 +190,9 @@ public static class NPCLore
                         "The ice is melting beneath our feet! How am I supposed to react?",
                         false)
                 };
+
+            case 9:
+                return new DialogueChoice[0];
 
             default:
                 return GetChoices(1);

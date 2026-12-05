@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 public class PlayerController : MonoBehaviour
 {
     private CharacterController controller;
+    private Transform movementCamera;
     public Animator animator;
 
     // movement variables
@@ -59,6 +60,12 @@ public class PlayerController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        Camera mainCamera = Camera.main;
+        if (mainCamera != null)
+        {
+            movementCamera = mainCamera.transform;
+        }
+
         // save starting point and checkpoint
         startPoint = transform.position;
         currentCheckpoint = transform.position;
@@ -129,12 +136,22 @@ public class PlayerController : MonoBehaviour
         float hor = Input.GetAxisRaw("Horizontal");
         float vert = Input.GetAxisRaw("Vertical");
 
-        Vector3 finalMoveVel = new Vector3(0, 0, 0);
-        Vector3 newPosition = new Vector3(hor, 0f, vert).normalized;
+        Vector3 cameraForward = movementCamera != null ? movementCamera.forward : Vector3.forward;
+        Vector3 cameraRight = movementCamera != null ? movementCamera.right : Vector3.right;
+        cameraForward.y = 0f;
+        cameraRight.y = 0f;
+        cameraForward.Normalize();
+        cameraRight.Normalize();
 
-        if (newPosition.magnitude >= 0.1f)
+        Vector3 newPosition = (cameraRight * hor + cameraForward * vert).normalized;
+        Vector3 finalMoveVel = Vector3.zero;
+
+        if (newPosition.sqrMagnitude >= 0.01f)
         {
-            transform.forward = Vector3.Slerp(transform.forward, newPosition, Time.deltaTime * 15f);
+            if (movementCamera == null)
+            {
+                transform.forward = Vector3.Slerp(transform.forward, newPosition, Time.deltaTime * 15f);
+            }
             finalMoveVel = newPosition * moveSpeed;
         }
 
