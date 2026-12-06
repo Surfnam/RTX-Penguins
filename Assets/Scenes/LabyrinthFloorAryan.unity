@@ -7853,18 +7853,6 @@ PrefabInstance:
       propertyPath: player
       value: 
       objectReference: {fileID: 1899046386}
-    - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
-      propertyPath: ballSpeed
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
-      propertyPath: maxDistance
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
-      propertyPath: secondsBetweenShots
-      value: 0.8
-      objectReference: {fileID: 0}
     - target: {fileID: 7757281365712065256, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 10.91

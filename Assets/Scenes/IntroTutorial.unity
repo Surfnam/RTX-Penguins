@@ -4544,7 +4544,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82bc3efa6f1654896b54ade90e7fc826, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  targetSceneName: LabyrinthFloorDhruv
+  targetSceneName: Labyrinth Floor Dhruv
   levelCompletedIndex: 0
   requiredPieces: 4
 --- !u!1 &1560125521
@@ -5468,29 +5468,9 @@ PrefabInstance:
       value: Turret (2)
       objectReference: {fileID: 0}
     - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
-      propertyPath: damage
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
       propertyPath: player
       value: 
       objectReference: {fileID: 1706562668}
-    - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
-      propertyPath: ballSpeed
-      value: 25
-      objectReference: {fileID: 0}
-    - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
-      propertyPath: maxHearts
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
-      propertyPath: maxDistance
-      value: 15
-      objectReference: {fileID: 0}
-    - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
-      propertyPath: secondsBetweenShots
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 7757281365712065256, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
       propertyPath: m_LocalPosition.x
       value: -41.64
@@ -6921,6 +6901,18 @@ PrefabInstance:
     - target: {fileID: 4596474248838828710, guid: 6d84a6b0999bb4bd4acb0792f8a0332a, type: 3}
       propertyPath: m_Name
       value: PlayerObject (Sarv Controller Reference)
+      objectReference: {fileID: 0}
+    - target: {fileID: 5039616244772156948, guid: 6d84a6b0999bb4bd4acb0792f8a0332a, type: 3}
+      propertyPath: m_Height
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5039616244772156948, guid: 6d84a6b0999bb4bd4acb0792f8a0332a, type: 3}
+      propertyPath: m_Radius
+      value: 0.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5039616244772156948, guid: 6d84a6b0999bb4bd4acb0792f8a0332a, type: 3}
+      propertyPath: m_Center.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
