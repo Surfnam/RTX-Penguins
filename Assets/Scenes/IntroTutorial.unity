@@ -1332,7 +1332,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1519325300573210179, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.9
+      value: -0.62
       objectReference: {fileID: 0}
     - target: {fileID: 1519325300573210179, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1370,10 +1370,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: IceCave (4)
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2134557944488048424, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2188303993151577337, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1596616789}
   m_SourcePrefab: {fileID: 100100000, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
 --- !u!1 &515754174
 GameObject:
@@ -1518,6 +1522,33 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
+--- !u!1 &543680984 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2188303993151577337, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
+  m_PrefabInstance: {fileID: 1180846324}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &543680989
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 543680984}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 944399206794987553, guid: 44f104d811c68e148bb5f477a700933f, type: 3}
 --- !u!1 &571911922
 GameObject:
   m_ObjectHideFlags: 0
@@ -3387,10 +3418,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: IceCave (3)
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2134557944488048424, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2188303993151577337, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 543680989}
   m_SourcePrefab: {fileID: 100100000, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
 --- !u!1 &1254205705
 GameObject:
@@ -4720,7 +4755,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3720024892684876721, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -40.6
+      value: -40.25
       objectReference: {fileID: 0}
     - target: {fileID: 3720024892684876721, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -4728,7 +4763,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3720024892684876721, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -88.6
+      value: -86.69
       objectReference: {fileID: 0}
     - target: {fileID: 3720024892684876721, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -5032,6 +5067,33 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c1ce3476195f44c6eb12f160f4eb690b, type: 3}
+--- !u!1 &1596616784 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2188303993151577337, guid: f6dbed67c2fea42e2bbf2e92e9d23bcc, type: 3}
+  m_PrefabInstance: {fileID: 510117677}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1596616789
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1596616784}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 944399206794987553, guid: 44f104d811c68e148bb5f477a700933f, type: 3}
 --- !u!1001 &1644403491
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5804,7 +5866,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3720024892684876721, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 36.36
+      value: 35.36
       objectReference: {fileID: 0}
     - target: {fileID: 3720024892684876721, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5812,7 +5874,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3720024892684876721, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -56.02
+      value: -54.92
       objectReference: {fileID: 0}
     - target: {fileID: 3720024892684876721, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalRotation.w
