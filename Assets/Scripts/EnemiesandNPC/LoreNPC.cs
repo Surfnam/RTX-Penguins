@@ -154,11 +154,6 @@ public class LoreNPC : MonoBehaviour
         else if (currentStage == 6)
         {
             GameProgression.storyStage = 7;
-            GameProgression.hasUnlockedDoubleJump = true;
-            if (playerController != null) playerController.canDoubleJump = true;
-        } else if (currentStage == 8)
-        {
-            GameProgression.storyStage = 9;
             if (player != null)
             {
                 Inventory inventory = player.GetComponent<Inventory>();
@@ -167,6 +162,11 @@ public class LoreNPC : MonoBehaviour
                     inventory.AddCoins(5);
                 }
             }
+        } else if (currentStage == 8)
+        {
+            GameProgression.storyStage = 9;
+            GameProgression.hasUnlockedDoubleJump = true;
+            if (playerController != null) playerController.canDoubleJump = true;
         } else if (currentStage == 10)
         {
             GameProgression.storyStage = 11;

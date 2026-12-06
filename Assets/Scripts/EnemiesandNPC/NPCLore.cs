@@ -113,7 +113,7 @@ public static class NPCLore
                 return "Welcome back, Plenguin! Gather all of the puzzle pieces scattered around our village and bring them back to me so I can open the first portal.";
 
             case 1:
-                return "The portal to the Original Labyrinth is open! Step through it and recover the missing puzzle pieces. There's no time to waste—the forcefield must be built!";
+                return "The portal to the Original Labyrinth is open! Step through it and recover the missing puzzle pieces. There's no time to waste! The forcefield must be built!";
 
             case 2:
                 return "You recovered the pieces from the Original Labyrinth! I have infused their energy into your flippers: you have unlocked the DASH ability! Press LEFT SHIFT while moving to dash across wide gaps. I have also opened the portal to the Glacial Frontier. Go recover the pieces within!";
@@ -128,16 +128,16 @@ public static class NPCLore
                 return "The portal to the Frost Grotto is open! Use your Dash and extra heart to survive the traps and recover the puzzle pieces.";
 
             case 6:
-                return "Amazing work conquering the Frost Grotto! Taking those pieces, I can now bestow upon you the DOUBLE JUMP ability! Press SPACE twice in mid-air to leap to high ledges. The portal to the Magma Caverns is now open—go recover its puzzle pieces!";
+                return "Amazing work conquering the Frost Grotto! Here, take 5 COINS for the village shop so you can stock up on potions. The portal to the Magma Caverns is now open. Go recover its puzzle pieces!";
 
             case 7:
-                return "Use LEFT SHIFT to Dash and SPACE twice in mid-air to Double Jump! Enter the portal to the Magma Caverns to recover the next set of puzzle pieces.";
+                return "Don't forget to spend your coins at the shop if you need potions! Enter the portal to the Magma Caverns to recover the next set of puzzle pieces.";
 
             case 8:
-                return "Well done conquering the Magma Caverns! Here, take 5 COINS for the village shop so you can stock up on potions. I have opened the portal to the Crystal Chasm. Only two regions remain!";
+                return "Well done conquering the Magma Caverns! Taking those pieces, I can now bestow upon you the DOUBLE JUMP ability! Press SPACE twice in mid-air to leap to high ledges. I have opened the portal to the Crystal Chasm.";
 
             case 9:
-                return "Don't forget to spend your coins at the shop if you need potions! Step through the portal to the Crystal Chasm whenever you're ready.";
+                return  "Use LEFT SHIFT to Dash and SPACE twice in mid-air to Double Jump! Step through the portal to the Crystal Chasm whenever you're ready.";
 
             case 10:
                 return "You're unstoppable, Plenguin! Conquering the Crystal Chasm has earned you another +1 MAX HEART for the final stretch. The final portal to the Frozen Summit is now open. Recover the last puzzle pieces to save Penguinland!";
