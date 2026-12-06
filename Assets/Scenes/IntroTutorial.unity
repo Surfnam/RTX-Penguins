@@ -838,7 +838,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4496040531513438233, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_Name
-      value: MagmaCavernsPortal
+      value: GlacialFrontier
       objectReference: {fileID: 0}
     - target: {fileID: 5297272243484431748, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -896,7 +896,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82bc3efa6f1654896b54ade90e7fc826, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  targetSceneName: LabyrinthFloorAryan
+  targetSceneName: LabyrinthFloorZoe-textured
   levelCompletedIndex: 0
   requiredPieces: 4
 --- !u!1001 &188654917
@@ -4772,7 +4772,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4496040531513438233, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_Name
-      value: DhruvPortal
+      value: CrystalChasmPortal
       objectReference: {fileID: 0}
     - target: {fileID: 5297272243484431748, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5293,7 +5293,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4496040531513438233, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_Name
-      value: GlacierFrontierPortal
+      value: OriginalLabyrinth
       objectReference: {fileID: 0}
     - target: {fileID: 5297272243484431748, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5359,7 +5359,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82bc3efa6f1654896b54ade90e7fc826, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  targetSceneName: LabyrinthFloorZoe-textured
+  targetSceneName: LabyrinthFloor01
   levelCompletedIndex: 0
   requiredPieces: 4
 --- !u!1 &1706562668
@@ -5696,7 +5696,7 @@ PrefabInstance:
     - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
       propertyPath: zoePortal
       value: 
-      objectReference: {fileID: 1672959082}
+      objectReference: {fileID: 185097369}
     - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
       propertyPath: potionIcon
       value: 
@@ -5708,11 +5708,11 @@ PrefabInstance:
     - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
       propertyPath: anishPortal
       value: 
-      objectReference: {fileID: 1767758376}
+      objectReference: {fileID: 1672959082}
     - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
       propertyPath: aryanPortal
       value: 
-      objectReference: {fileID: 185097369}
+      objectReference: {fileID: 1767758376}
     - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
       propertyPath: dhruvPortal
       value: 
@@ -5860,7 +5860,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4496040531513438233, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_Name
-      value: AnishPortal
+      value: MagmaCavernsPortal
       objectReference: {fileID: 0}
     - target: {fileID: 5297272243484431748, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5926,7 +5926,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82bc3efa6f1654896b54ade90e7fc826, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  targetSceneName: LabyrinthFloor01
+  targetSceneName: LabyrinthFloorAryan
   levelCompletedIndex: 0
   requiredPieces: 4
 --- !u!1001 &1822740248

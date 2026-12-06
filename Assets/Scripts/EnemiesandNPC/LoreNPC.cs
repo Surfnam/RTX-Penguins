@@ -37,10 +37,12 @@ public class LoreNPC : MonoBehaviour
     public bool isVillageElder = false;
     public bool isShopkeeper = false;
     public int requiredTutorialPieces = 4;
-    public GameObject zoePortal; // first level
-    public GameObject tusharPortal; // second level
-    public GameObject aryanPortal; // third level
-    public GameObject anishPortal; // fourth level? 
+
+    [Header("Scene links")]
+    public GameObject anishPortal; // first level? 
+    public GameObject zoePortal; // second level
+    public GameObject tusharPortal; // third level
+    public GameObject aryanPortal; // fourth level
     public GameObject dhruvPortal; // fifth level
     public GameObject sarvPortal; // last level
 
@@ -179,10 +181,10 @@ public class LoreNPC : MonoBehaviour
     }
     public void RefreshHubPortals()
     {
-        if (zoePortal != null)    zoePortal.SetActive(GameProgression.storyStage >= 1);
-        if (tusharPortal != null) tusharPortal.SetActive(GameProgression.storyStage >= 3);
-        if (aryanPortal != null)  aryanPortal.SetActive(GameProgression.storyStage >= 5);
-        if (anishPortal != null)  anishPortal.SetActive(GameProgression.storyStage >= 7);
+        if (anishPortal != null)  anishPortal.SetActive(GameProgression.storyStage >= 1);
+        if (zoePortal != null)    zoePortal.SetActive(GameProgression.storyStage >= 3);
+        if (tusharPortal != null) tusharPortal.SetActive(GameProgression.storyStage >= 5);
+        if (aryanPortal != null)  aryanPortal.SetActive(GameProgression.storyStage >= 7);
         if (dhruvPortal != null)  dhruvPortal.SetActive(GameProgression.storyStage >= 9);
         if (sarvPortal != null)   sarvPortal.SetActive(GameProgression.storyStage >= 11);
 

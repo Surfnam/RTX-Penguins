@@ -492,7 +492,7 @@ public class PenguinMenuController : MonoBehaviour
         GUILayout.Space(24f);
 
         GUILayout.Label(
-            "You have failed your task. Your body will now be consumed by the machines you were sent to stop.",
+            "You have failed your task. Your body will be consumed by the machines you were sent to stop.",
             deathMessageStyle
         );
 
@@ -609,16 +609,7 @@ public class PenguinMenuController : MonoBehaviour
         {
             cachedPlayer = FindFirstObjectByType<PlayerController>();
         }
-
-        //GUI.Label(new Rect(24f, 18f, 460f, 36f), "FLOOR 01  •  FIND THE FOUR PIECE MARKERS", labelStyle);
-
-        // int hearts = cachedPlayer != null ? cachedPlayer.currHearts : 3;
-        // string heartString = "HEALTH: " + new string('♥', Mathf.Max(0, hearts));
         
-        // GUI.Label(new Rect(24f, 54f, 200f, 30f), heartString, labelStyle);
-        //GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
-
-
         if (pickupMessageTimer > 0f)
         {
             float bannerWidth = 640f;
