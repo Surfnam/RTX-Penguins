@@ -10,6 +10,7 @@ public static class LevelBuilder
     private const string ScenePath = "Assets/Scenes/LabyrinthFloor01.unity";
     private const string MaterialFolder = "Assets/GUIAndLevelDesign/Materials";
     private const string IcePrefabFolder = "Assets/3D Enivronment Assets/Prefabs/IcePrefabs";
+    private const string RockWallPrefabPath = "Assets/Prefabs/Rock Wall.prefab";
 
     [MenuItem("RTX Penguins/Build Labyrinth Level")]
     public static void BuildLevel()
@@ -17,7 +18,7 @@ public static class LevelBuilder
         EnsureFolder("Assets/GUIAndLevelDesign", "Materials");
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-        Material ice = GetMaterial("Ice", new Color(0.13f, 0.36f, 0.48f), 0.65f, 0.35f);
+        Material ice = GetSnowGroundMaterial();
         Material darkIce = GetMaterial("DarkIce", new Color(0.035f, 0.11f, 0.18f), 0.35f, 0.15f);
         Material wall = GetMaterial("Wall", new Color(0.1f, 0.19f, 0.25f), 0.2f, 0.1f);
         Material hazard = GetMaterial("Hazard", new Color(0.9f, 0.1f, 0.12f), 0.4f, 0.25f);
@@ -291,7 +292,42 @@ public static class LevelBuilder
 
     private static GameObject Wall(string name, Vector3 position, Vector3 scale, Material material, Transform parent)
     {
-        return Primitive(name, PrimitiveType.Cube, position, scale, material, parent);
+        GameObject wall = Primitive(name, PrimitiveType.Cube, position, scale, material, parent);
+        AddSharedRockWallVisual(wall, scale);
+        return wall;
+    }
+
+    private static void AddSharedRockWallVisual(GameObject wall, Vector3 desiredSize)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RockWallPrefabPath);
+        if (prefab == null)
+        {
+            throw new System.InvalidOperationException($"Shared rock-wall prefab is missing: {RockWallPrefabPath}");
+        }
+
+        GameObject visual = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        visual.name = $"Shared Rock Wall Visual - {wall.name}";
+        visual.transform.SetPositionAndRotation(wall.transform.position, Quaternion.identity);
+
+        foreach (Collider collider in visual.GetComponentsInChildren<Collider>(true))
+        {
+            collider.enabled = false;
+        }
+
+        Renderer[] renderers = visual.GetComponentsInChildren<Renderer>(true);
+        Bounds bounds = renderers[0].bounds;
+        foreach (Renderer renderer in renderers)
+        {
+            bounds.Encapsulate(renderer.bounds);
+            renderer.sharedMaterial = GetMaterial("SharedGlacier", new Color(0.22f, 0.46f, 0.62f), 0.55f, 0.2f);
+        }
+
+        Vector3 fit = new Vector3(
+            desiredSize.x / Mathf.Max(bounds.size.x, 0.001f),
+            desiredSize.y / Mathf.Max(bounds.size.y, 0.001f),
+            desiredSize.z / Mathf.Max(bounds.size.z, 0.001f));
+        visual.transform.localScale = Vector3.Scale(visual.transform.localScale, fit);
+        visual.transform.SetParent(wall.transform, true);
     }
 
     private static void Hazard(string name, Vector3 position, Vector3 scale, Material material, Transform parent)
@@ -348,6 +384,25 @@ public static class LevelBuilder
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
         AssetDatabase.CreateAsset(material, path);
+        return material;
+    }
+
+    private static Material GetSnowGroundMaterial()
+    {
+        Material material = GetMaterial("SharedSnowGround", new Color(0.75f, 0.9f, 1f), 0.55f, 0.05f);
+        Texture2D baseMap = AssetDatabase.LoadAssetAtPath<Texture2D>(
+            "Assets/Stylize Snow Texture/Textures/Vol_22_4_Base_Color.png");
+        Texture2D normalMap = AssetDatabase.LoadAssetAtPath<Texture2D>(
+            "Assets/Stylize Snow Texture/Textures/Vol_22_4_Normal.png");
+        Texture2D occlusionMap = AssetDatabase.LoadAssetAtPath<Texture2D>(
+            "Assets/Stylize Snow Texture/Textures/Vol_22_4_Ambient_Occlusion.png");
+
+        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", baseMap);
+        if (material.HasProperty("_BaseMap")) material.SetTextureScale("_BaseMap", new Vector2(3f, 3f));
+        if (material.HasProperty("_BumpMap")) material.SetTexture("_BumpMap", normalMap);
+        if (material.HasProperty("_OcclusionMap")) material.SetTexture("_OcclusionMap", occlusionMap);
+        material.EnableKeyword("_NORMALMAP");
+        EditorUtility.SetDirty(material);
         return material;
     }
 
