@@ -325,4 +325,3 @@ public static class NPCLore
     }
 
 }
-

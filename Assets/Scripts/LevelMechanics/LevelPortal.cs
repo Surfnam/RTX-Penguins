@@ -10,7 +10,7 @@ public class LevelPortal : MonoBehaviour
     public string targetSceneName;
 
     [Header("Level Exit Settings (Leave 0 if this is a Hub Portal)")]
-    [Tooltip("0 = Hub Portal (no piece requirement) | 1 = Zoe's Exit | 2 = Aryan's Exit | 3 = Sarv's Exit")]
+    [Tooltip("0 = Hub Portal (no piece requirement) | 1 = Zoe's Exit | 2 = Aryan's Exit | 3 = Sarv's Exit | 4 = Anish's Exit")]
     public int levelCompletedIndex = 0;
     public int requiredPieces = 4;
 
@@ -60,6 +60,10 @@ public class LevelPortal : MonoBehaviour
             if (GameProgression.storyStage < targetStage)
             {
                 GameProgression.storyStage = targetStage;
+            }
+            else if (levelCompletedIndex == 4 && GameProgression.storyStage < 8)
+            {
+                GameProgression.storyStage = 8;
             }
         }
 

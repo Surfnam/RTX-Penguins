@@ -9,6 +9,7 @@ public static class LevelBuilder
 {
     private const string ScenePath = "Assets/Scenes/LabyrinthFloor01.unity";
     private const string MaterialFolder = "Assets/GUIAndLevelDesign/Materials";
+    private const string IcePrefabFolder = "Assets/3D Enivronment Assets/Prefabs/IcePrefabs";
 
     [MenuItem("RTX Penguins/Build Labyrinth Level")]
     public static void BuildLevel()
@@ -53,31 +54,44 @@ public static class LevelBuilder
         Require(pieces.Length == 4, $"Expected 4 puzzle placement markers, found {pieces.Length}.");
 
         MenuStateTrigger[] triggers = Object.FindObjectsByType<MenuStateTrigger>(FindObjectsSortMode.None);
-        int wins = 0;
         int losses = 0;
         foreach (MenuStateTrigger trigger in triggers)
         {
             Require(trigger.GetComponent<Collider>() != null && trigger.GetComponent<Collider>().isTrigger,
                 $"{trigger.name} does not have a trigger collider.");
-            if (trigger.TriggerResult == MenuStateTrigger.Result.Win) wins++;
-            else losses++;
+            if (trigger.TriggerResult == MenuStateTrigger.Result.Lose) losses++;
         }
-        Require(wins == 1, $"Expected 1 win trigger, found {wins}.");
         Require(losses >= 4, $"Expected at least 4 lose triggers, found {losses}.");
+
+        LevelPortal[] exits = Object.FindObjectsByType<LevelPortal>(FindObjectsSortMode.None);
+        Require(exits.Length == 1, $"Expected 1 level exit portal, found {exits.Length}.");
+        Require(exits[0].targetSceneName == "IntroTutorial", "Level exit does not return to the hub.");
+        Require(exits[0].levelCompletedIndex == 4, "Level exit does not advance Anish's story stage.");
+        Require(exits[0].requiredPieces == 4, "Level exit must require all 4 puzzle pieces.");
+        Require(exits[0].GetComponent<Collider>() != null && exits[0].GetComponent<Collider>().isTrigger,
+            "Level exit does not have a trigger collider.");
+
+        GameObject sharedDecor = GameObject.Find("Shared_Snow_And_Ice_Environment");
+        Require(sharedDecor != null && sharedDecor.transform.childCount == 18,
+            "Expected 18 shared snow and ice decorations.");
+        foreach (Renderer renderer in sharedDecor.GetComponentsInChildren<Renderer>(true))
+        {
+            Require(renderer.sharedMaterial != null && renderer.sharedMaterial.shader.name.StartsWith("Universal Render Pipeline/"),
+                $"{renderer.name} does not use a URP-compatible snow/ice material.");
+        }
 
         PenguinMenuController menu = Object.FindFirstObjectByType<PenguinMenuController>();
         Require(menu != null, "Menu controller is missing.");
-        MethodInfo applyState = typeof(PenguinMenuController).GetMethod("ApplyScreenState", BindingFlags.Instance | BindingFlags.NonPublic);
+        MethodInfo applyState = typeof(PenguinMenuController).GetMethod(
+            "ApplyScreenState",
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         Require(applyState != null, "Menu state transition method is missing.");
-        applyState.Invoke(menu, new object[] { PenguinMenuController.ScreenState.Playing });
-        menu.ShowWin();
-        Require(menu.CurrentScreen == PenguinMenuController.ScreenState.Win, "Win menu transition failed.");
         applyState.Invoke(menu, new object[] { PenguinMenuController.ScreenState.Playing });
         menu.ShowLose();
         Require(menu.CurrentScreen == PenguinMenuController.ScreenState.Lose, "Lose menu transition failed.");
         Time.timeScale = 1f;
 
-        Debug.Log($"LEVEL VALIDATION PASSED: 4 piece markers, {losses} traps, 1 exit, menus operational.");
+        Debug.Log($"LEVEL VALIDATION PASSED: 4 piece markers, {losses} traps, 1 hub exit, lose menu operational.");
     }
 
     private static void Require(bool condition, string message)
@@ -131,7 +145,77 @@ public static class LevelBuilder
         PuzzleMarker("Piece Marker 04 - Final Ascent", new Vector3(5f, 5.8f, 29f), piece, markers);
 
         CreateExit(new Vector3(0f, 6.45f, 42f), wall, goal, root);
+        CreateSharedSnowDecor(root);
         LevelRuntimeBootstrap.PlacePickups(NewGroup("Inventory_Pickups", root), prefab => (GameObject)PrefabUtility.InstantiatePrefab(prefab));
+    }
+
+    private static void CreateSharedSnowDecor(Transform root)
+    {
+        Transform decor = NewGroup("Shared_Snow_And_Ice_Environment", root);
+
+        // Large silhouettes frame the course without changing the playable route.
+        SharedIcePrefab("IceMountain_01", "Mountain West", new Vector3(-30f, -3f, 20f), 18f, 20f, decor);
+        SharedIcePrefab("IceMountain_02", "Mountain East", new Vector3(31f, -3f, 28f), 20f, -25f, decor);
+        SharedIcePrefab("IceMountain_03", "Mountain North", new Vector3(0f, -3f, 66f), 22f, 8f, decor);
+
+        // Trees and rock clusters give each section landmarks using the team's common asset pack.
+        SharedIcePrefab("IceTree", "Tree Start West", new Vector3(-10f, 0.5f, -27f), 7f, -15f, decor);
+        SharedIcePrefab("IceTree", "Tree Start East", new Vector3(10f, 0.5f, -23f), 6f, 25f, decor);
+        SharedIcePrefab("IceTree", "Tree Maze West", new Vector3(-15f, 1.5f, 5f), 8f, 12f, decor);
+        SharedIcePrefab("IceTree", "Tree Maze East", new Vector3(15f, 1.5f, 16f), 7f, -20f, decor);
+        SharedIcePrefab("IceTree", "Tree Exit West", new Vector3(-10f, 5f, 42f), 8f, 18f, decor);
+        SharedIcePrefab("IceTree", "Tree Exit East", new Vector3(10f, 5f, 39f), 7f, -12f, decor);
+
+        SharedIcePrefab("IceRock_01", "Rocks Jump West", new Vector3(-8f, 0f, -12f), 2.5f, 35f, decor);
+        SharedIcePrefab("IceRock_02", "Rocks Jump East", new Vector3(8f, 0f, -8f), 2f, -20f, decor);
+        SharedIcePrefab("IceRock_03", "Rocks Maze West", new Vector3(-14f, 1.5f, 22f), 3f, 10f, decor);
+        SharedIcePrefab("IceRock_01", "Rocks Maze East", new Vector3(14f, 1.5f, 6f), 2.5f, -45f, decor);
+        SharedIcePrefab("IceRock_02", "Rocks Ascent West", new Vector3(-8f, 4f, 31f), 2.5f, 20f, decor);
+        SharedIcePrefab("IceRock_03", "Rocks Exit East", new Vector3(8f, 5f, 45f), 3f, 40f, decor);
+
+        SharedIcePrefab("Snowman_01", "Snowman Start", new Vector3(-5f, 0.5f, -25f), 2.5f, 18f, decor);
+        SharedIcePrefab("Snowman_02", "Snowman Exit", new Vector3(5f, 5.7f, 40f), 2.5f, -20f, decor);
+        SharedIcePrefab("IceCave", "Exit Ice Arch", new Vector3(0f, 5.7f, 43.5f), 8f, 180f, decor);
+    }
+
+    private static GameObject SharedIcePrefab(string prefabName, string instanceName, Vector3 position, float desiredHeight, float yaw, Transform parent)
+    {
+        string path = $"{IcePrefabFolder}/{prefabName}.prefab";
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (prefab == null)
+        {
+            throw new System.InvalidOperationException($"Shared ice prefab is missing: {path}");
+        }
+
+        GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+        instance.name = $"Shared Snow Decor - {instanceName}";
+        instance.transform.position = position;
+        instance.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        instance.transform.localScale = Vector3.one;
+
+        // The imported pack uses the built-in Standard shader, which renders pink in this URP project.
+        // Keep the team's shared meshes while applying project-native icy materials.
+        Material material = prefabName.StartsWith("Snowman")
+            ? GetMaterial("SharedSnow", new Color(0.82f, 0.94f, 1f), 0.45f, 0.05f)
+            : prefabName == "IceTree"
+                ? GetMaterial("SharedFrostedTree", new Color(0.12f, 0.55f, 0.72f), 0.5f, 0.15f)
+                : prefabName.StartsWith("IceMountain")
+                    ? GetMaterial("SharedGlacier", new Color(0.22f, 0.46f, 0.62f), 0.55f, 0.2f)
+                    : GetMaterial("SharedIceFormation", new Color(0.32f, 0.7f, 0.82f), 0.65f, 0.25f);
+        foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>(true))
+        {
+            renderer.sharedMaterial = material;
+        }
+
+        Renderer[] renderers = instance.GetComponentsInChildren<Renderer>(true);
+        Bounds bounds = renderers[0].bounds;
+        foreach (Renderer renderer in renderers)
+        {
+            bounds.Encapsulate(renderer.bounds);
+        }
+        float uniformScale = desiredHeight / bounds.size.y;
+        instance.transform.localScale = Vector3.one * uniformScale;
+        return instance;
     }
 
     private static void CreateExit(Vector3 position, Material wall, Material goal, Transform parent)
@@ -141,11 +225,13 @@ public static class LevelBuilder
         Wall("Exit Left", position + new Vector3(-2.3f, 1.8f, 0f), new Vector3(1f, 4.5f, 1f), wall, frame.transform);
         Wall("Exit Right", position + new Vector3(2.3f, 1.8f, 0f), new Vector3(1f, 4.5f, 1f), wall, frame.transform);
         Wall("Exit Top", position + new Vector3(0f, 4f, 0f), new Vector3(5.6f, 1f, 1f), wall, frame.transform);
-        GameObject portal = Primitive("Exit Portal - Win UI Hook", PrimitiveType.Cube, position + new Vector3(0f, 1.7f, 0f), new Vector3(3.6f, 3.5f, 0.35f), goal, frame.transform);
+        GameObject portal = Primitive("Exit Portal - Return To Hub", PrimitiveType.Cube, position + new Vector3(0f, 1.7f, 0f), new Vector3(3.6f, 3.5f, 0.35f), goal, frame.transform);
         BoxCollider collider = portal.GetComponent<BoxCollider>();
         collider.isTrigger = true;
-        MenuStateTrigger trigger = portal.AddComponent<MenuStateTrigger>();
-        trigger.TriggerResult = MenuStateTrigger.Result.Win;
+        LevelPortal exit = portal.AddComponent<LevelPortal>();
+        exit.targetSceneName = "IntroTutorial";
+        exit.levelCompletedIndex = 4;
+        exit.requiredPieces = 4;
     }
 
     private static void CreatePlayerAndCamera()
