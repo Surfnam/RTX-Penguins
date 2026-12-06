@@ -35,6 +35,7 @@ public class LoreNPC : MonoBehaviour
 
     [Header("Village Elder Hub Settings")]
     public bool isVillageElder = false;
+    public bool isShopkeeper = false;
     public int requiredTutorialPieces = 4;
     public GameObject zoePortal;
     public GameObject aryanPortal;
@@ -206,6 +207,15 @@ public class LoreNPC : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.E) && !isTalking &&
                 dialogueUI != null && !dialogueUI.IsOpen)
             {
+                if (isShopkeeper)
+                {
+                    PenguinMenuController menu = FindFirstObjectByType<PenguinMenuController>();
+                    if (menu != null && menu.IsGameplayActive)
+                    {
+                        menu.OpenShop();
+                    }
+                    return;
+                }
                 dialogueUI.OpenDialogue(this);
                 isTalking = dialogueUI.IsOpen;
             }
