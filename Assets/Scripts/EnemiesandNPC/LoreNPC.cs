@@ -40,6 +40,7 @@ public class LoreNPC : MonoBehaviour
     public GameObject zoePortal;
     public GameObject aryanPortal;
     public GameObject sarvPortal;
+    public GameObject tusharPortal;
     public GameObject questMarker;
 
     [Header("Reward Settings")]

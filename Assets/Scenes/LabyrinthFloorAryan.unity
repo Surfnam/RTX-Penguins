@@ -13778,7 +13778,7 @@ MonoBehaviour:
   useKey: 113
   pickupKey: 101
   pickupRange: 1.5
-  snowballPrefab: {fileID: 0}
+  snowballPrefab: {fileID: 5012244378946525399, guid: a7c8dfecc6aaf43a1bb5852427dadbd5, type: 3}
 --- !u!114 &1899046394
 MonoBehaviour:
   m_ObjectHideFlags: 0

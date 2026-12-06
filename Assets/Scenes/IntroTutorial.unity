@@ -5203,7 +5203,6 @@ GameObject:
   - component: {fileID: 1706562679}
   - component: {fileID: 1706562678}
   - component: {fileID: 1706562677}
-  - component: {fileID: 1706562676}
   - component: {fileID: 1706562675}
   - component: {fileID: 1706562674}
   - component: {fileID: 1706562673}
@@ -5338,18 +5337,6 @@ MonoBehaviour:
   jumpMultiplier: 1.5
   duration: 10
   boostEffect: {fileID: 0}
---- !u!114 &1706562676
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1706562668}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3287494375f342449889cf72f9050851, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!143 &1706562677
 CharacterController:
   m_ObjectHideFlags: 0
@@ -5551,6 +5538,14 @@ PrefabInstance:
       propertyPath: aryanPortal
       value: 
       objectReference: {fileID: 185097369}
+    - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
+      propertyPath: questMarker
+      value: 
+      objectReference: {fileID: 1099424412}
+    - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
+      propertyPath: tusharPortal
+      value: 
+      objectReference: {fileID: 1171719159}
     - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
       propertyPath: isTutorialNPC
       value: 1

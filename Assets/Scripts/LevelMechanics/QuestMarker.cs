@@ -24,7 +24,7 @@ public class QuestMarker : MonoBehaviour
     private void Update()
     {
         int stage = GameProgression.storyStage;
-        bool shouldShow = (stage == 0 || stage == 2 || stage == 4 || stage == 6);
+        bool shouldShow = (stage % 2 == 0 && stage <= 12);
 
         if (markerVisual.activeSelf != shouldShow)
         {

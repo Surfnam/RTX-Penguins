@@ -56,17 +56,10 @@ public class LevelPortal : MonoBehaviour
                 return;
             }
 
-            if (levelCompletedIndex == 1 && GameProgression.storyStage < 2)
+            int targetStage = levelCompletedIndex * 2;
+            if (GameProgression.storyStage < targetStage)
             {
-                GameProgression.storyStage = 2;
-            }
-            else if (levelCompletedIndex == 2 && GameProgression.storyStage < 4)
-            {
-                GameProgression.storyStage = 4;
-            }
-            else if (levelCompletedIndex == 3 && GameProgression.storyStage < 6)
-            {
-                GameProgression.storyStage = 6;
+                GameProgression.storyStage = targetStage;
             }
         }
 
