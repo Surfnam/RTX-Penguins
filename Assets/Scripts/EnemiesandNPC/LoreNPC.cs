@@ -39,6 +39,7 @@ public class LoreNPC : MonoBehaviour
     public GameObject zoePortal;
     public GameObject aryanPortal;
     public GameObject sarvPortal;
+    public GameObject anishPortal;
     public GameObject questMarker;
 
     [Header("Reward Settings")]
@@ -149,6 +150,10 @@ public class LoreNPC : MonoBehaviour
         {
             GameProgression.storyStage = 7;
         }
+        else if (currentStage == 8)
+        {
+            GameProgression.storyStage = 9;
+        }
 
         RefreshHubPortals();
         return text;
@@ -158,13 +163,15 @@ public class LoreNPC : MonoBehaviour
         if (zoePortal != null) zoePortal.SetActive(GameProgression.storyStage >= 1);
         if (aryanPortal != null) aryanPortal.SetActive(GameProgression.storyStage >= 3);
         if (sarvPortal != null) sarvPortal.SetActive(GameProgression.storyStage >= 5);
+        if (anishPortal != null) anishPortal.SetActive(GameProgression.storyStage >= 7);
 
         if (isVillageElder && questMarker != null)
         {
             bool needsAttention = (GameProgression.storyStage == 0 ||
                                    GameProgression.storyStage == 2 ||
                                    GameProgression.storyStage == 4 ||
-                                   GameProgression.storyStage == 6);
+                                   GameProgression.storyStage == 6 ||
+                                   GameProgression.storyStage == 8);
             questMarker.SetActive(needsAttention);
         }
     }

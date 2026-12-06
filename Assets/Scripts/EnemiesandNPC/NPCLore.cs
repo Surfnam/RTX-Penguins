@@ -122,13 +122,19 @@ public static class NPCLore
                 return "Remember: press LEFT SHIFT while moving to DASH! Enter the next portal whenever you are ready to recover the next set of puzzle pieces.";
 
             case 4:
-                return "Amazing work conquering the Magma Caverns! Taking those pieces, I can now bestow upon you the DOUBLE JUMP ability! Press SPACE twice in mid-air to leap to high ledges. The final portal to the Frozen Summit is now open. Recover the last puzzle pieces to save Penguinland!";
+                return "Amazing work conquering the Magma Caverns! Taking those pieces, I can now bestow upon you the DOUBLE JUMP ability! Press SPACE twice in mid-air to leap to high ledges. The portal to the Frozen Summit is now open. Recover the next set of puzzle pieces!";
 
             case 5:
-                return "Use LEFT SHIFT to Dash and SPACE twice in mid-air to Double Jump! Enter the portal to recover the final puzzle pieces.";
+                return "Use LEFT SHIFT to Dash and SPACE twice in mid-air to Double Jump! Enter the portal to recover the next set of puzzle pieces.";
 
             case 6:
+                return "You conquered the Frozen Summit, but one final breach remains: the Original Labyrinth. I have opened its portal. Use every ability you have learned, recover its four puzzle pieces, and return to secure Penguinland!";
+
             case 7:
+                return "The Original Labyrinth portal is open. Recover all four puzzle pieces and use the exit portal to return to the village!";
+
+            case 8:
+            case 9:
                 return "You did it, Plenguin! Every puzzle piece across Penguinland has been restored, and our village forcefield is at full power! The dark metal machines can no longer harm our home. Thank you, hero! Feel free to revisit any portal across the realm whenever you wish.";
 
             default:
@@ -308,4 +314,3 @@ public static class NPCLore
     }
 
 }
-

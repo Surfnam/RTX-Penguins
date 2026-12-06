@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 public static class GameProgression {
-    // story stage identifier 0 - tutorial, 7 - victory
+    // story stage identifier 0 - tutorial, 9 - victory
     public static int storyStage = 0;
 
     // persist unlocks across scenes
