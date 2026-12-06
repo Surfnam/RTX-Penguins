@@ -59,11 +59,6 @@ Where to observe each technology requirement:
   Menus (start, pause, settings, win, lose) ..... any floor
   Story progression and level hub ............... IntroTutorial
 
-Floor notes:
-  LabyrinthFloorTushar (ice cave): a fully enclosed cave with three routes that meet in a north cavern. West route: a friendly penguin, puzzle piece 1, and a frozen alcove
-  reached by stepping stones over freezing water (puzzle piece 2). East route: a turret-guarded tunnel and a patrolling enemy (puzzle piece 3). Centre route: a chasm
-  crossed on jump pads. An optional climb to a summit ledge holds puzzle piece 4. An ice bridge past a turret leads to the exit.
-
 -------------------------------------------------------------------------------
 3. KNOWN PROBLEM AREAS
 -------------------------------------------------------------------------------
