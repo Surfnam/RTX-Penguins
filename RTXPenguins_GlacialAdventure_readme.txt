@@ -1,4 +1,4 @@
-RTX PENGUINS - Broken Glacier
+RTX PENGUINS - Glacial Adventure
 CS 6457 Video Game Design, Georgia Tech, Fall 2026
 Team: RTX Penguins
 Game: 3D Platformer Game
