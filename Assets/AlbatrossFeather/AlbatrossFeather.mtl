@@ -1,0 +1,24 @@
+# Materials for AlbatrossFeather.obj
+newmtl AlbatrossFeather_QuillCyan
+Kd 0.2200 0.7800 0.9800
+Ks 0.3000 0.3000 0.3000
+Ns 40.0
+d 1.0
+
+newmtl AlbatrossFeather_FrostBlue
+Kd 0.6200 0.8900 1.0000
+Ks 0.2500 0.2500 0.2500
+Ns 30.0
+d 1.0
+
+newmtl AlbatrossFeather_SnowWhite
+Kd 0.9600 0.9800 1.0000
+Ks 0.2000 0.2000 0.2000
+Ns 20.0
+d 1.0
+
+newmtl AlbatrossFeather_NavyTip
+Kd 0.0900 0.1300 0.2400
+Ks 0.1500 0.1500 0.1500
+Ns 15.0
+d 1.0

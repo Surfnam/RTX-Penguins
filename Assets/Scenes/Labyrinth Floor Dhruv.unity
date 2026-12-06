@@ -14805,7 +14805,7 @@ PrefabInstance:
       objectReference: {fileID: 6101127358176340119, guid: 1450ea3b7d469a74793a9619e7031862, type: 3}
     - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
       propertyPath: maxDistance
-      value: 20
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 1788951352249528623, guid: f8351df2d4fdf44e1abb9d898af1ef6e, type: 3}
       propertyPath: secondsBetweenShots
