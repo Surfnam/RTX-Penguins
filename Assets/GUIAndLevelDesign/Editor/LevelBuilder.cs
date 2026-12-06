@@ -67,7 +67,9 @@ public static class LevelBuilder
 
         PenguinMenuController menu = Object.FindFirstObjectByType<PenguinMenuController>();
         Require(menu != null, "Menu controller is missing.");
-        MethodInfo applyState = typeof(PenguinMenuController).GetMethod("ApplyScreenState", BindingFlags.Instance | BindingFlags.NonPublic);
+        MethodInfo applyState = typeof(PenguinMenuController).GetMethod(
+            "ApplyScreenState",
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         Require(applyState != null, "Menu state transition method is missing.");
         applyState.Invoke(menu, new object[] { PenguinMenuController.ScreenState.Playing });
         menu.ShowWin();
