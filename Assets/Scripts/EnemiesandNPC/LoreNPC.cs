@@ -37,10 +37,13 @@ public class LoreNPC : MonoBehaviour
     public bool isVillageElder = false;
     public bool isShopkeeper = false;
     public int requiredTutorialPieces = 4;
-    public GameObject zoePortal;
-    public GameObject aryanPortal;
-    public GameObject sarvPortal;
-    public GameObject tusharPortal;
+    public GameObject zoePortal; // first level
+    public GameObject tusharPortal; // second level
+    public GameObject aryanPortal; // third level
+    public GameObject anishPortal; // fourth level? 
+    public GameObject dhruvPortal; // fifth level
+    public GameObject sarvPortal; // last level
+
     public GameObject questMarker;
 
     [Header("Reward Settings")]
@@ -144,12 +147,31 @@ public class LoreNPC : MonoBehaviour
         else if (currentStage == 4)
         {
             GameProgression.storyStage = 5;
-            GameProgression.hasUnlockedDoubleJump = true;
-            if (playerController != null) playerController.canDoubleJump = true;
+            if (playerController != null) playerController.IncreaseMaxHearts();
         }
         else if (currentStage == 6)
         {
             GameProgression.storyStage = 7;
+            GameProgression.hasUnlockedDoubleJump = true;
+            if (playerController != null) playerController.canDoubleJump = true;
+        } else if (currentStage == 8)
+        {
+            GameProgression.storyStage = 9;
+            if (player != null)
+            {
+                Inventory inventory = player.GetComponent<Inventory>();
+                if (inventory != null)
+                {
+                    inventory.AddCoins(5);
+                }
+            }
+        } else if (currentStage == 10)
+        {
+            GameProgression.storyStage = 11;
+            if (playerController != null) playerController.IncreaseMaxHearts();
+        } else if (currentStage == 12)
+        {
+            GameProgression.storyStage = 12;
         }
 
         RefreshHubPortals();
@@ -157,16 +179,16 @@ public class LoreNPC : MonoBehaviour
     }
     public void RefreshHubPortals()
     {
-        if (zoePortal != null) zoePortal.SetActive(GameProgression.storyStage >= 1);
-        if (aryanPortal != null) aryanPortal.SetActive(GameProgression.storyStage >= 3);
-        if (sarvPortal != null) sarvPortal.SetActive(GameProgression.storyStage >= 5);
+        if (zoePortal != null)    zoePortal.SetActive(GameProgression.storyStage >= 1);
+        if (tusharPortal != null) tusharPortal.SetActive(GameProgression.storyStage >= 3);
+        if (aryanPortal != null)  aryanPortal.SetActive(GameProgression.storyStage >= 5);
+        if (anishPortal != null)  anishPortal.SetActive(GameProgression.storyStage >= 7);
+        if (dhruvPortal != null)  dhruvPortal.SetActive(GameProgression.storyStage >= 9);
+        if (sarvPortal != null)   sarvPortal.SetActive(GameProgression.storyStage >= 11);
 
         if (isVillageElder && questMarker != null)
         {
-            bool needsAttention = (GameProgression.storyStage == 0 ||
-                                   GameProgression.storyStage == 2 ||
-                                   GameProgression.storyStage == 4 ||
-                                   GameProgression.storyStage == 6);
+            bool needsAttention = (GameProgression.storyStage <= 12 && GameProgression.storyStage % 2 == 0);
             questMarker.SetActive(needsAttention);
         }
     }
