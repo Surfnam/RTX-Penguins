@@ -6,6 +6,7 @@ using UnityEngine.AI;
 public class EnemyNPC : MonoBehaviour
 {
     private NavMeshAgent navMeshAgent;
+    private Animator animator;
     private Invisibility playerInvisibility;
 
     public GameObject player;
@@ -34,6 +35,7 @@ public class EnemyNPC : MonoBehaviour
     private bool bouncing = false;
     private bool chasing = false;
     private bool waiting = true;
+    private bool isDead = false;
     private float waitTimer = 0f;
     private float waitTime;
     private float nextAttackTime = 0f;
@@ -41,6 +43,7 @@ public class EnemyNPC : MonoBehaviour
     void Start()
     {
         navMeshAgent = GetComponent<NavMeshAgent>();
+        animator = GetComponentInChildren<Animator>();
         areaCenter = transform.position;
         currHearts = maxHearts;
         navMeshAgent.speed = patrolSpeed;
@@ -54,7 +57,12 @@ public class EnemyNPC : MonoBehaviour
 
     void Update()
     {
-        if (player == null || !navMeshAgent.isActiveAndEnabled ||
+        if (animator != null && navMeshAgent != null && !isDead)
+        {
+            animator.SetFloat("Speed", navMeshAgent.velocity.magnitude);
+        }
+
+        if (isDead || player == null || !navMeshAgent.isActiveAndEnabled ||
             !navMeshAgent.isOnNavMesh)
         {
             AudioManager.SetDanger(this, false);
@@ -236,6 +244,32 @@ public class EnemyNPC : MonoBehaviour
         CheckItemHit(collision.gameObject);
     }
 
+    void Die()
+    {
+        if (isDead) return;
+        isDead = true;
+
+        AudioManager.SetDanger(this, false);
+
+        if (animator != null)
+        {
+            animator.SetTrigger("Die");
+        }
+
+        if (navMeshAgent != null && navMeshAgent.isOnNavMesh)
+        {
+            navMeshAgent.isStopped = true;
+            navMeshAgent.enabled = false;
+        }
+
+        Collider col = GetComponent<Collider>();
+        if (col != null)
+        {
+            col.enabled = false;
+        }
+        Destroy(gameObject, 0.85f);
+    }
+
     void CheckItemHit(GameObject hitObject)
     {
         if (hitObject.CompareTag("WeaponItem"))
@@ -244,8 +278,7 @@ public class EnemyNPC : MonoBehaviour
 
             if (currHearts <= 0)
             {
-                AudioManager.SetDanger(this, false);
-                Destroy(gameObject);
+                Die();
             }
         }
     }
