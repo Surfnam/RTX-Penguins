@@ -88,6 +88,7 @@ public class PlayerController : MonoBehaviour
         // pull unlock from persistent state
         canDash = canDash || GameProgression.hasUnlockedDash;
         canDoubleJump = canDoubleJump || GameProgression.hasUnlockedDoubleJump;
+        canGlide = canGlide || GameProgression.hasUnlockedGlide;
         
     }
 

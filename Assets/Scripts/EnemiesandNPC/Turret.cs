@@ -13,6 +13,7 @@ public class Turret : MonoBehaviour
     public float ballSpeed = 10f;
     public float damage = 10f;
     public float rotationSpeed = 90f;
+    public float targetHeightOffset = 0.6f;
     private float shootTimer = 0f;
     private Invisibility playerInvisibility;
 
@@ -23,6 +24,10 @@ public class Turret : MonoBehaviour
     void Start()
     {
         currHearts = maxHearts;
+        if (player == null)
+        {
+            player = GameObject.FindGameObjectWithTag("Player");
+        }
 
         if (player != null)
         {
@@ -52,12 +57,13 @@ public class Turret : MonoBehaviour
             rotateTurret();
         }
 
+        Vector3 targetCenter = player.transform.position + Vector3.up * targetHeightOffset;
         float distance = Vector3.Distance(transform.position, player.transform.position);
         bool inSight = false;
 
         if (!isInvisible && distance <= maxDistance)
         {
-            Vector3 direction = player.transform.position - firePoint.position;
+            Vector3 direction = targetCenter - firePoint.position;
 
             // check if there is a wall between turret and the player
             if (Physics.Raycast(firePoint.position, direction, out RaycastHit hit, maxDistance))
@@ -69,7 +75,7 @@ public class Turret : MonoBehaviour
                     shootTimer += Time.deltaTime;
 
                     if (shootTimer >= secondsBetweenShots &&
-                        Vector3.Angle(firePoint.forward, direction) <= 5f)
+                        Vector3.Angle(firePoint.forward, direction) <= 15f)
                     {
                         shootBall();
                         shootTimer = 0f;
@@ -95,7 +101,7 @@ public class Turret : MonoBehaviour
 
     void rotateTurret()
     {
-        Vector3 target = player.transform.position;
+        Vector3 target = player.transform.position + Vector3.up * targetHeightOffset;
 
         // rotating turret head (vertical)
         Vector3 headTarget = target;
@@ -116,7 +122,7 @@ public class Turret : MonoBehaviour
         AudioManager.PlaySfx("turret_shot");
 
         GameObject ball = Instantiate(ballPrefab, firePoint.position, firePoint.rotation);
-        Vector3 direction = player.transform.position - firePoint.position;
+        Vector3 direction = (player.transform.position + Vector3.up * targetHeightOffset) - firePoint.position;
         direction.Normalize();
 
         TurretBall turretBall = ball.GetComponent<TurretBall>();

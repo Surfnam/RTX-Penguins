@@ -8,6 +8,7 @@ public static class GameProgression {
     // persist unlocks across scenes
     public static bool hasUnlockedDash = false;
     public static bool hasUnlockedDoubleJump = false;
+    public static bool hasUnlockedGlide = false;
 
     // persist inventory across scenes
     public static int savedCoins = 0;
@@ -21,6 +22,7 @@ public static class GameProgression {
         storyStage = 0;
         hasUnlockedDash = false;
         hasUnlockedDoubleJump = false;
+        hasUnlockedGlide = false;
         savedCoins = 0;
         savedSlots = new InventorySlot[Inventory.SlotCount];
         hasSavedInventory = false;
