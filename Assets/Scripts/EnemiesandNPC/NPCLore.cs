@@ -108,34 +108,45 @@ public static class NPCLore
             case 0:
                 if (hasEnoughTutorialPieces)
                 {
-                    return "Incredible! You've gathered all the village puzzle pieces! I am channeling their energy to open the blue ice portal to the Glacial Frontier. Step through it, recover the puzzle pieces there, and return to me!";
+                    return "Incredible! You've gathered all the village puzzle pieces! I am channeling their energy to open the blue ice portal to the Original Labyrinth. Step through it, recover the puzzle pieces there, and return to me!";
                 }
                 return "Welcome back, Plenguin! Gather all of the puzzle pieces scattered around our village and bring them back to me so I can open the first portal.";
 
             case 1:
-                return "The portal to the Glacial Frontier is open! Step through it, and recover the missing puzzle pieces. There's no time to waste, the force field must be built!";
+                return "The portal to the Original Labyrinth is open! Step through it and recover the missing puzzle pieces. There's no time to waste! The forcefield must be built!";
 
             case 2:
-                return "You recovered the pieces from the Glacial Frontier! I have infused their energy into your flippers: you have unlocked the DASH ability! Press LEFT SHIFT while moving to dash across wide gaps. I have also opened the portal to the Magma Caverns. Go recover the pieces within!";
+                return "You recovered the pieces from the Original Labyrinth! I have infused their energy into your flippers: you have unlocked the DASH ability! Press LEFT SHIFT while moving to dash across wide gaps. I have also opened the portal to the Glacial Frontier. Go recover the pieces within!";
 
             case 3:
-                return "Remember: press LEFT SHIFT while moving to DASH! Enter the next portal whenever you are ready to recover the next set of puzzle pieces.";
+                return "Remember: press LEFT SHIFT while moving to DASH! Step into the portal to the Glacial Frontier whenever you are ready.";
 
             case 4:
-                return "Amazing work conquering the Magma Caverns! Taking those pieces, I can now bestow upon you the DOUBLE JUMP ability! Press SPACE twice in mid-air to leap to high ledges. The portal to the Frozen Summit is now open. Recover the next set of puzzle pieces!";
+                return "Impressive work braving the Glacial Frontier! The energy has strengthened your resolve. I have granted you +1 MAX HEART! The portal to the Frost Grotto is now open. Watch your step in the ice and recover the pieces within!";
 
             case 5:
-                return "Use LEFT SHIFT to Dash and SPACE twice in mid-air to Double Jump! Enter the portal to recover the next set of puzzle pieces.";
+                return "The portal to the Frost Grotto is open! Use your Dash and extra heart to survive the traps and recover the puzzle pieces.";
 
             case 6:
-                return "You conquered the Frozen Summit, but one final breach remains: the Original Labyrinth. I have opened its portal. Use every ability you have learned, recover its four puzzle pieces, and return to secure Penguinland!";
+                return "Amazing work conquering the Frost Grotto! Here, take 5 COINS for the village shop so you can stock up on potions. The portal to the Magma Caverns is now open. Go recover its puzzle pieces!";
 
             case 7:
-                return "The Original Labyrinth portal is open. Recover all four puzzle pieces and use the exit portal to return to the village!";
+                return "Don't forget to spend your coins at the shop if you need potions! Enter the portal to the Magma Caverns to recover the next set of puzzle pieces.";
 
             case 8:
+                return "Well done conquering the Magma Caverns! Taking those pieces, I can now bestow upon you the DOUBLE JUMP ability! Press SPACE twice in mid-air to leap to high ledges. I have opened the portal to the Crystal Chasm.";
+
             case 9:
-                return "You did it, Plenguin! Every puzzle piece across Penguinland has been restored, and our village forcefield is at full power! The dark metal machines can no longer harm our home. Thank you, hero! Feel free to revisit any portal across the realm whenever you wish.";
+                return  "Use LEFT SHIFT to Dash and SPACE twice in mid-air to Double Jump! Step through the portal to the Crystal Chasm whenever you're ready.";
+
+            case 10:
+                return "You're unstoppable, Plenguin! Conquering the Crystal Chasm has earned you another +1 MAX HEART for the final stretch. The final portal to the Frozen Summit is now open. Recover the last puzzle pieces to save Penguinland!";
+
+            case 11:
+                return "The final portal to the Frozen Summit is open! Use everything you've learned: Dash, Double Jump, and your potions to recover the final puzzle pieces!";
+
+            case 12:
+                return "You did it, Plenguin! Every puzzle piece across Penguinland has been restored, and our village forcefield is at full power! The dark machines can no longer harm our home. Thank you, hero! Feel free to revisit any portal across the realm whenever you wish.";
 
             default:
                 return GetTutorialIntroduction();

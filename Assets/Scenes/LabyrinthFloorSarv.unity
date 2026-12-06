@@ -18677,7 +18677,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   targetSceneName: IntroTutorial
-  levelCompletedIndex: 3
+  levelCompletedIndex: 6
   requiredPieces: 4
 --- !u!1001 &2778879484745115844
 PrefabInstance:

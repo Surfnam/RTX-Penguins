@@ -114,9 +114,21 @@ MonoBehaviour:
   maxWaitTime: 5
   interactionDistance: 2
   dialogueNumber: 1
+  isVillageElder: 0
+  isShopkeeper: 0
+  requiredTutorialPieces: 4
+  zoePortal: {fileID: 0}
+  tusharPortal: {fileID: 0}
+  aryanPortal: {fileID: 0}
+  anishPortal: {fileID: 0}
+  dhruvPortal: {fileID: 0}
+  sarvPortal: {fileID: 0}
+  questMarker: {fileID: 0}
   kindReward: 2
   neutralReward: 1
   meanReward: 0
   coinAmount: 5
-  potionIcon: {fileID: 0}
+  potionIcon: {fileID: 21300000, guid: 69888db7d9228405493ce33ef01defcb, type: 3}
+  healthPotion: {fileID: 0}
+  invisibilityPotion: {fileID: 0}
   rewardType: 0

@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/LabyrinthFloorZoe-textured.unity
     guid: 55a40585b1d6d4978aa332720435d530
   - enabled: 1
+    path: Assets/Scenes/LabyrinthFloorTushar.unity
+    guid: 5f47806f515b9481b81e2b7e9ab71493
+  - enabled: 1
     path: Assets/Scenes/LabyrinthFloorAryan.unity
     guid: e260e110b314149df8fea15418747f5a
   - enabled: 1

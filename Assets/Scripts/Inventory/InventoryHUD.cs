@@ -211,6 +211,28 @@ public class InventoryHUD : MonoBehaviour
         hint.text = $"1 to {Inventory.SlotCount} select   {inventory.useKey} use";
     }
 
+    private string GetLevelDisplayName(string sceneName)
+    {
+        string lower = sceneName.ToLowerInvariant();
+
+        if (lower.Contains("intro") || lower.Contains("tutorial"))
+            return "PENGUIN VILLAGE";
+        if (lower.Contains("zoe"))
+            return "GLACIAL FRONTIER";
+        if (lower.Contains("tushar"))
+            return "FROST GROTTO";
+        if (lower.Contains("aryan"))
+            return "MAGMA CAVERNS";
+        if (lower.Contains("anish"))
+            return "ORIGINAL LABYRINTH";
+        if (lower.Contains("dhruv"))
+            return "CRYSTAL CHASM";
+        if (lower.Contains("sarv"))
+            return "FROZEN SUMMIT";
+
+        return sceneName.Replace("-textured", "").ToUpperInvariant();
+    }
+
     private void BuildObj()
     {
         objectiveRoot = new GameObject("Objective", typeof(RectTransform));
@@ -220,7 +242,8 @@ public class InventoryHUD : MonoBehaviour
 
         Text label = MakeText("Label", rect, 18, TextColor, TextAnchor.MiddleLeft);
         Fill(label.rectTransform, 0f);
-        label.text = "FLOOR 01  •  FIND THE FOUR PIECE MARKERS";
+        string levelTitle = GetLevelDisplayName(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        label.text = $"{levelTitle}  •  FIND THE FOUR PIECE MARKERS";
     }
 
     private void BuildPuzzlePieces()

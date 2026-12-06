@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 public static class GameProgression {
-    // story stage identifier 0 - tutorial, 9 - victory
+    // story stage identifier 0 - tutorial, 12 - victory
     public static int storyStage = 0;
 
     // persist unlocks across scenes
@@ -14,6 +14,7 @@ public static class GameProgression {
     public static InventorySlot[] savedSlots = new InventorySlot[5];
     public static bool hasSavedInventory = false;
     public static bool hasShownStartMenu = false;
+    public static int playerMaxHearts = 3;
 
     public static void Reset()
     {
