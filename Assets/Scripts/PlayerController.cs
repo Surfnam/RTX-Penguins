@@ -327,6 +327,7 @@ public class PlayerController : MonoBehaviour
     {
         maxHearts += 1;
         currHearts += 1;
+        GameProgression.playerMaxHearts += 1;
         OnPlayerHealthChanged?.Invoke(currHearts);
 
     }
