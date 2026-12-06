@@ -54,10 +54,10 @@ MonoBehaviour:
   turretHead: {fileID: 6791932749545686795}
   barrelPivot: {fileID: 5553385569050755535}
   firePoint: {fileID: 1344578578577343582}
-  secondsBetweenShots: 0.3
-  maxDistance: 20
-  ballSpeed: 20
-  damage: 10
+  secondsBetweenShots: 0.5
+  maxDistance: 15
+  ballSpeed: 25
+  damage: 5
   rotationSpeed: 90
   maxHearts: 1
   currHearts: 0
