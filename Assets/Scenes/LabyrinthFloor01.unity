@@ -129,7 +129,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1245559593768536019, guid: 4806b64503d3b1a4fa1643b0baaa05be, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 371bd7050a5ee4757aef8aa3eecdb26e, type: 2}
     - target: {fileID: 1838383629823476457, guid: 4806b64503d3b1a4fa1643b0baaa05be, type: 3}
       propertyPath: m_LocalScale.x
@@ -458,7 +458,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4176658481615072173, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 347a6adb57b1749f38f0a2bf8f60d819, type: 2}
     - target: {fileID: 5990300224523370596, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: m_Name
@@ -671,8 +671,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6aedab2051b76be4cb933539d5f61196, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   orbitRadius: 2
   orbitSpeed: 100
   verticalOscillationSpeed: 2
@@ -688,8 +688,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 588a7999d37a4fb0bc6a3a19a1a9ce30, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   spinSpeed: 55
   bobHeight: 0.22
   bobSpeed: 2
@@ -1037,7 +1037,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2430664392510348553, guid: ff8916c7ca4f05642a4cb2d964203fdc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 371bd7050a5ee4757aef8aa3eecdb26e, type: 2}
     - target: {fileID: 4316893251028337148, guid: ff8916c7ca4f05642a4cb2d964203fdc, type: 3}
       propertyPath: m_LocalScale.x
@@ -1402,8 +1402,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a32d4cc2e6bb46b69cff74f7e92d13fc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   result: 1
   requiredPieces: 4
 --- !u!23 &676260520
@@ -1587,8 +1587,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a32d4cc2e6bb46b69cff74f7e92d13fc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   result: 1
   requiredPieces: 4
 --- !u!23 &748196767
@@ -1710,8 +1710,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a32d4cc2e6bb46b69cff74f7e92d13fc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   result: 1
   requiredPieces: 4
 --- !u!23 &786465877
@@ -1815,8 +1815,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 718900a47b194049b722604714fc11e0, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   currentScreen: 0
 --- !u!4 &787542337
 Transform:
@@ -2098,7 +2098,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1245559593768536019, guid: 4806b64503d3b1a4fa1643b0baaa05be, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 371bd7050a5ee4757aef8aa3eecdb26e, type: 2}
     - target: {fileID: 1838383629823476457, guid: 4806b64503d3b1a4fa1643b0baaa05be, type: 3}
       propertyPath: m_LocalScale.x
@@ -2212,8 +2212,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6aedab2051b76be4cb933539d5f61196, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   orbitRadius: 2
   orbitSpeed: 100
   verticalOscillationSpeed: 2
@@ -2229,8 +2229,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 588a7999d37a4fb0bc6a3a19a1a9ce30, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   spinSpeed: 55
   bobHeight: 0.22
   bobSpeed: 2
@@ -2829,7 +2829,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2114353820026586541, guid: 8f45cc4a1e2e2ed42a7d686054a0437e, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 41e379201c1cf4bd38fa86be60ec5558, type: 2}
     - target: {fileID: 4283429878576995869, guid: 8f45cc4a1e2e2ed42a7d686054a0437e, type: 3}
       propertyPath: m_Name
@@ -2855,7 +2855,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4176658481615072173, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 347a6adb57b1749f38f0a2bf8f60d819, type: 2}
     - target: {fileID: 5990300224523370596, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: m_Name
@@ -2933,7 +2933,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4176658481615072173, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 347a6adb57b1749f38f0a2bf8f60d819, type: 2}
     - target: {fileID: 5990300224523370596, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: m_Name
@@ -3011,7 +3011,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4176658481615072173, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 347a6adb57b1749f38f0a2bf8f60d819, type: 2}
     - target: {fileID: 5990300224523370596, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: m_Name
@@ -3130,8 +3130,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a62b625352e868449b30b50978abc29e, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &1276594785
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3142,8 +3142,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 84569977566ef4a47a9cad5f9c67aac7, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   exitPortal: {fileID: 0}
 --- !u!114 &1276594786
 MonoBehaviour:
@@ -3155,8 +3155,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0e16cf1873476475b9f364f2f89f61ca, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   coins: 0
   coinLossOnDeath: 0.25
   useKey: 113
@@ -3173,8 +3173,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c992ad20362e444d2b8514946eb33c30, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   duration: 10
   flickerInterval: 0.08
   invisibilityEffect: {fileID: 0}
@@ -3188,8 +3188,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7ee46ad406bde4c5986b9968f29aae2d, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   jumpMultiplier: 1.5
   duration: 10
   boostEffect: {fileID: 0}
@@ -3203,8 +3203,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 78caf35ed113db64780257b8d138b25b, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   animator: {fileID: 0}
   moveSpeed: 7
   canCrouch: 0
@@ -3420,7 +3420,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4176658481615072173, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 347a6adb57b1749f38f0a2bf8f60d819, type: 2}
     - target: {fileID: 5990300224523370596, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: m_Name
@@ -3533,10 +3533,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 82bc3efa6f1654896b54ade90e7fc826, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   targetSceneName: IntroTutorial
-  levelCompletedIndex: 4
+  levelCompletedIndex: 1
   requiredPieces: 4
 --- !u!23 &1288820938
 MeshRenderer:
@@ -3781,8 +3781,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a32d4cc2e6bb46b69cff74f7e92d13fc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   result: 1
   requiredPieces: 4
 --- !u!23 &1410460256
@@ -3905,8 +3905,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6aedab2051b76be4cb933539d5f61196, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   orbitRadius: 2
   orbitSpeed: 100
   verticalOscillationSpeed: 2
@@ -3922,8 +3922,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 588a7999d37a4fb0bc6a3a19a1a9ce30, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   spinSpeed: 55
   bobHeight: 0.22
   bobSpeed: 2
@@ -4011,7 +4011,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3292404301624515629, guid: e0c2f768ea2e16746b0cc89eac6be770, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 371bd7050a5ee4757aef8aa3eecdb26e, type: 2}
     - target: {fileID: 3816813528168023896, guid: e0c2f768ea2e16746b0cc89eac6be770, type: 3}
       propertyPath: m_LocalScale.x
@@ -4207,7 +4207,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8268872893083637430, guid: 46ffc482a5b7ead4180fcaee8b20e708, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 6a4bdf0e4ae074af6844389c5e29bff0, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4389,7 +4389,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5690986842574824258, guid: 4e4ae207bef64494986ca3bfeed90b05, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 6a4bdf0e4ae074af6844389c5e29bff0, type: 2}
     - target: {fileID: 8696482617218564254, guid: 4e4ae207bef64494986ca3bfeed90b05, type: 3}
       propertyPath: m_Name
@@ -5047,7 +5047,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6727801646480453112, guid: e5f2010e51a77964a938d5d2c485ba37, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 371bd7050a5ee4757aef8aa3eecdb26e, type: 2}
     - target: {fileID: 8819208786060711880, guid: e5f2010e51a77964a938d5d2c485ba37, type: 3}
       propertyPath: m_Name
@@ -5420,7 +5420,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2430664392510348553, guid: ff8916c7ca4f05642a4cb2d964203fdc, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 371bd7050a5ee4757aef8aa3eecdb26e, type: 2}
     - target: {fileID: 4316893251028337148, guid: ff8916c7ca4f05642a4cb2d964203fdc, type: 3}
       propertyPath: m_LocalScale.x
@@ -5772,7 +5772,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4176658481615072173, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 347a6adb57b1749f38f0a2bf8f60d819, type: 2}
     - target: {fileID: 5990300224523370596, guid: c111c627cabadd74b95c42ca886351ee, type: 3}
       propertyPath: m_Name
@@ -5988,8 +5988,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9c4cd0507ebf3d64c8c2705de4a04e3f, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   player: {fileID: 1276594783}
   offset: {x: 0, y: 5.5, z: -8}
   smoothSpeed: 10
@@ -6184,6 +6184,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1904604435}
   - component: {fileID: 1904604434}
+  - component: {fileID: 1904604436}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -6271,6 +6272,29 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1904604436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1904604433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1001 &1910355815
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6285,7 +6309,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4533026801054422007, guid: 35cb40a8633fa9640aae958f1e2c97c0, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 41e379201c1cf4bd38fa86be60ec5558, type: 2}
     - target: {fileID: 7706677956890513230, guid: 35cb40a8633fa9640aae958f1e2c97c0, type: 3}
       propertyPath: m_LocalScale.x
@@ -6395,8 +6419,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6aedab2051b76be4cb933539d5f61196, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   orbitRadius: 2
   orbitSpeed: 100
   verticalOscillationSpeed: 2
@@ -6412,8 +6436,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 588a7999d37a4fb0bc6a3a19a1a9ce30, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   spinSpeed: 55
   bobHeight: 0.22
   bobSpeed: 2
@@ -6536,7 +6560,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3131482404105874199, guid: 058c71a43cc03444fbb222f74297f85a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 6a4bdf0e4ae074af6844389c5e29bff0, type: 2}
     - target: {fileID: 4899583741315840764, guid: 058c71a43cc03444fbb222f74297f85a, type: 3}
       propertyPath: m_Name
@@ -6666,7 +6690,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6727801646480453112, guid: e5f2010e51a77964a938d5d2c485ba37, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 371bd7050a5ee4757aef8aa3eecdb26e, type: 2}
     - target: {fileID: 8819208786060711880, guid: e5f2010e51a77964a938d5d2c485ba37, type: 3}
       propertyPath: m_Name

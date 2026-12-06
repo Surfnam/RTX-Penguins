@@ -1,9 +1,11 @@
+using System.Runtime.Versioning;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class PenguinMenuController : MonoBehaviour
 {
     private const int JumpPotionPrice = 5;
+    private const int HealthPotionPrice = 3;
 
     public enum ScreenState
     {
@@ -29,6 +31,7 @@ public class PenguinMenuController : MonoBehaviour
     private GUIStyle leftLabelStyle;
     private Inventory shopInventory;
     private Sprite jumpPotionIcon;
+    private Sprite healthPotionIcon;
     private string shopMessage = "";
     private PlayerController cachedPlayer;
 
@@ -40,6 +43,7 @@ public class PenguinMenuController : MonoBehaviour
     private const float PickupMessageDuration = 3.5f;
     private TextAsset creditsFile;
     private Vector2 creditsScrollPosition = Vector2.zero;
+    private Vector2 shopScrollPosition = Vector2.zero;
     private GUIStyle creditsStyle;
     public ScreenState CurrentScreen => currentScreen;
     public bool IsGameplayActive => currentScreen == ScreenState.Playing;
@@ -52,6 +56,7 @@ public class PenguinMenuController : MonoBehaviour
     private void Awake()
     {
         jumpPotionIcon = Resources.Load<Sprite>("Inventory/JumpPotionIcon");
+        healthPotionIcon = Resources.Load<Sprite>("Inventory/HealthPotionIcon");
         if (jumpPotionIcon == null)
         {
             Debug.LogError("Jump potion icon is missing at Resources/Inventory/JumpPotionIcon.");
@@ -487,7 +492,7 @@ public class PenguinMenuController : MonoBehaviour
         GUILayout.Space(24f);
 
         GUILayout.Label(
-            "You have failed your task. Your body will now be consumed by the machines you were sent to stop.",
+            "You have failed your task. Your body will be consumed by the machines you were sent to stop.",
             deathMessageStyle
         );
 
@@ -536,6 +541,10 @@ public class PenguinMenuController : MonoBehaviour
         GUILayout.Space(24f);
         GUILayout.Label($"COINS: {(shopInventory != null ? shopInventory.coins : 0)}", labelStyle);
         GUILayout.Space(16f);
+
+        shopScrollPosition = GUILayout.BeginScrollView(shopScrollPosition, GUILayout.ExpandHeight(true));
+
+        // for jump potion
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
         if (jumpPotionIcon != null)
@@ -546,6 +555,7 @@ public class PenguinMenuController : MonoBehaviour
         }
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
+
         GUILayout.Label("JUMP BOOST POTION", subtitleStyle);
         float duration = shopInventory != null ? shopInventory.GetComponent<JumpBoost>().duration : 10f;
         GUILayout.Label($"Boosts jump height for {duration:0.#} seconds.", labelStyle);
@@ -553,9 +563,33 @@ public class PenguinMenuController : MonoBehaviour
 
         if (GUILayout.Button($"BUY  -  {JumpPotionPrice} COINS", buttonStyle, GUILayout.Height(58f)))
         {
-            BuyJumpPotion();
+            BuyPotion("JUMP POTION", jumpPotionIcon, ConsumableType.JumpBoost, JumpPotionPrice);
+        }
+        GUILayout.Space(16f);
+
+        // for health potion
+        GUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        if (healthPotionIcon != null)
+        {
+            Rect iconRect = GUILayoutUtility.GetRect(22.5f, 31.5f, GUILayout.ExpandWidth(false));
+            Rect iconUv = new Rect(3f / 16f, 1f / 16f, 10f / 16f, 14f / 16f);
+            GUI.DrawTextureWithTexCoords(iconRect, healthPotionIcon.texture, iconUv, true);
+        }
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+
+        GUILayout.Label("HEALTH POTION", subtitleStyle);
+        GUILayout.Label($"Heals 1 heart.", labelStyle);
+        GUILayout.Space(8f);
+
+        if (GUILayout.Button($"BUY  -  {HealthPotionPrice} COINS", buttonStyle, GUILayout.Height(58f)))
+        {
+            BuyPotion("HEALTH POTION", healthPotionIcon, ConsumableType.HealthPotion, HealthPotionPrice);
         }
 
+        GUILayout.EndScrollView();
+        
         if (!string.IsNullOrEmpty(shopMessage))
         {
             GUILayout.Space(8f);
@@ -575,16 +609,7 @@ public class PenguinMenuController : MonoBehaviour
         {
             cachedPlayer = FindFirstObjectByType<PlayerController>();
         }
-
-        //GUI.Label(new Rect(24f, 18f, 460f, 36f), "FLOOR 01  •  FIND THE FOUR PIECE MARKERS", labelStyle);
-
-        // int hearts = cachedPlayer != null ? cachedPlayer.currHearts : 3;
-        // string heartString = "HEALTH: " + new string('♥', Mathf.Max(0, hearts));
         
-        // GUI.Label(new Rect(24f, 54f, 200f, 30f), heartString, labelStyle);
-        //GUI.Label(new Rect(24f, Screen.height - 42f, 520f, 30f), "WASD MOVE   •   SPACE JUMP   •   ESC PAUSE", labelStyle);
-
-
         if (pickupMessageTimer > 0f)
         {
             float bannerWidth = 640f;
@@ -604,9 +629,9 @@ public class PenguinMenuController : MonoBehaviour
         ApplyScreenState(ScreenState.Settings);
     }
 
-    private void OpenShop()
+    public void OpenShop()
     {
-        if (currentScreen != ScreenState.Win)
+        if (currentScreen != ScreenState.Win && currentScreen != ScreenState.Playing)
         {
             return;
         }
@@ -617,7 +642,7 @@ public class PenguinMenuController : MonoBehaviour
         ApplyScreenState(ScreenState.Shop);
     }
 
-    private void BuyJumpPotion()
+    private void BuyPotion(string itemName, Sprite iconPath, ConsumableType type, int price)
     {
         if (shopInventory == null)
         {
@@ -627,17 +652,17 @@ public class PenguinMenuController : MonoBehaviour
 
         InventorySlot potion = new InventorySlot
         {
-            itemName = "Jump Boost Potion",
-            icon = Resources.Load<Sprite>("Inventory/JumpPotionIcon"),
+            itemName = itemName,
+            icon = iconPath,
             isConsumable = true,
-            consumable = ConsumableType.JumpBoost
+            consumable = type
         };
 
-        if (shopInventory.TryPurchase(potion, JumpPotionPrice))
+        if (shopInventory.TryPurchase(potion, price))
         {
-            shopMessage = "JUMP BOOST POTION PURCHASED!";
+            shopMessage = itemName + " PURCHASED!";
         }
-        else if (shopInventory.coins < JumpPotionPrice)
+        else if (shopInventory.coins < price)
         {
             shopMessage = "NOT ENOUGH COINS.";
         }
