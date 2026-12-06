@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
@@ -49,6 +50,7 @@ public class PlayerController : MonoBehaviour
     public int totalDeaths = 0;
     public int totalCoinsCollected = 0;
     public int finalPuzzlePieces = 0;
+    private bool isDying = false;
 
     //NPC dialogue
     public bool isInDialogue = false;
@@ -89,6 +91,12 @@ public class PlayerController : MonoBehaviour
         //Checking if the player is in dialogue
         if (isInDialogue)
         {
+            if (animator != null)
+            {
+                animator.SetFloat("Speed", 0f);
+                animator.SetBool("isDashing", false);
+                animator.SetBool("isGrounded", true);
+            }
             return;
         }
 
@@ -105,6 +113,7 @@ public class PlayerController : MonoBehaviour
         {
             AudioManager.PlaySfx("land");
         }
+
         wasGrounded = grounded;
 
         if (grounded && velocity.y < 0f)
@@ -122,10 +131,12 @@ public class PlayerController : MonoBehaviour
         }
 
         Vector3 finalVelocity = Vector3.zero;
+        float horizontalSpeed = 0f;
         
         if (isDashing)
         {
             finalVelocity = HandleDash();
+            horizontalSpeed = finalVelocity.magnitude;
         } 
         else
         {
@@ -135,10 +146,19 @@ public class PlayerController : MonoBehaviour
             HandleJump(grounded);
             ApplyGravity(grounded);
 
+            horizontalSpeed = wasdVelocity.magnitude;
+
             finalVelocity = wasdVelocity + velocity;
         }
 
         controller.Move(finalVelocity * Time.deltaTime);
+
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", horizontalSpeed);
+            animator.SetBool("isGrounded", grounded);
+            animator.SetBool("isDashing", isDashing);
+        }
     }
 
     Vector3 HandleMovement()
@@ -165,11 +185,6 @@ public class PlayerController : MonoBehaviour
             finalMoveVel = newPosition * moveSpeed;
         }
 
-        if (animator != null)
-        {
-            animator.SetFloat("Speed", newPosition.magnitude);
-        }
-
         return finalMoveVel;
     }
     
@@ -188,14 +203,12 @@ public class PlayerController : MonoBehaviour
             {
                 velocity.y = Mathf.Sqrt(baseJumpHeight * -2f * gravity);
                 AudioManager.PlaySfx("jump");
-                if (animator != null) animator.SetTrigger("Jump");
             }
             else if (canDoubleJump && !hasDoubleJumped)
             {
                 hasDoubleJumped = true;
                 velocity.y = Mathf.Sqrt(baseJumpHeight * -2f * gravity);
                 AudioManager.PlaySfx("jump");
-                if (animator != null) animator.SetTrigger("Jump");
             }
         }
     }
@@ -215,11 +228,6 @@ public class PlayerController : MonoBehaviour
             AudioManager.PlaySfx("dash");
 
             velocity.y = 0f;
-
-            if (animator != null)
-            {
-                animator.SetTrigger("Dash");
-            }
         }
     }
 
@@ -258,10 +266,12 @@ public class PlayerController : MonoBehaviour
 
     public void Die()
     {
-        if (currHearts <= 0)
+        if (currHearts <= 0 || isDying)
         {
             return;
         }
+
+        isDying = true;
 
         totalDeaths++;
 
@@ -283,20 +293,16 @@ public class PlayerController : MonoBehaviour
         // trigger death event so inventory drops coins
         OnPlayerDeath?.Invoke();
 
+        if (animator != null)
+        {
+            animator.SetBool("isDashing", false);
+            animator.SetTrigger("Die");
+        }
+
         // teleport back to checkpoint iff currHearts > 0
         if (currHearts > 0)
         {
-            // need to disable controller before teleporting
-            controller.enabled = false;
-            transform.position = currentCheckpoint;
-            controller.enabled = true;
-
-            // drop the fall speed so respawning does not play a landing sound or carry momentum
-            velocity = Vector3.zero;
-            wasGrounded = true;
-
-             // fire respawn event
-            OnPlayerRespawn?.Invoke();
+            StartCoroutine(RespawnRoutine());
         } else
         {
             PenguinMenuController menuController = FindFirstObjectByType<PenguinMenuController>();
@@ -309,6 +315,30 @@ public class PlayerController : MonoBehaviour
             }
             
         }
+    }
+
+    private IEnumerator RespawnRoutine()
+    {
+        isInDialogue = true;
+        yield return new WaitForSeconds(0.85f);
+
+        // need to disable controller before teleporting
+        controller.enabled = false;
+        transform.position = currentCheckpoint;
+        controller.enabled = true;
+
+        // drop the fall speed so respawning does not play a landing sound or carry momentum
+        velocity = Vector3.zero;
+        wasGrounded = true;
+        isInDialogue = false;
+
+        // fire respawn event
+        if (animator != null)
+        {
+            animator.ResetTrigger("Die");
+            animator.SetTrigger("Respawn");
+        }
+        OnPlayerRespawn?.Invoke();
     }
 
     public bool Heal(int amount = 1)

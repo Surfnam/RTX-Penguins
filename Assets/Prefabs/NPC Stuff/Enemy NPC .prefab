@@ -60,6 +60,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: 'Enemy NPC '
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 31d3266c0b604419897d0672e828d889, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

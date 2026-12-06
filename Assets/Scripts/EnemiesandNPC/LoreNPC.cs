@@ -16,6 +16,7 @@ public class LoreNPC : MonoBehaviour
 {
     private NPCDialogueUI dialogueUI;
     private NavMeshAgent navMeshAgent;
+    private Animator animator;
     public GameObject player;
 
     [Header("Patrol Settings")]
@@ -92,6 +93,7 @@ public class LoreNPC : MonoBehaviour
 
     void Start()
     {
+        animator = GetComponentInChildren<Animator>();
         navMeshAgent = GetComponent<NavMeshAgent>();
         Debug.Log("NPC on NavMesh: " + navMeshAgent.isOnNavMesh);
         navMeshAgent.speed = moveSpeed;
@@ -197,6 +199,11 @@ public class LoreNPC : MonoBehaviour
 
     void Update()
     {
+        if (animator != null && navMeshAgent != null)
+        {
+            animator.SetFloat("Speed", navMeshAgent.velocity.magnitude);
+        }
+
         if (player == null)
         {
             return;
