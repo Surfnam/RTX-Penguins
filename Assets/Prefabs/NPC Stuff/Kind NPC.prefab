@@ -66,6 +66,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7239259257828276439}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2194408160717764337}
   m_SourcePrefab: {fileID: 100100000, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
 --- !u!1 &687633762756885871 stripped
 GameObject:
@@ -117,10 +120,10 @@ MonoBehaviour:
   isVillageElder: 0
   isShopkeeper: 0
   requiredTutorialPieces: 4
+  anishPortal: {fileID: 0}
   zoePortal: {fileID: 0}
   tusharPortal: {fileID: 0}
   aryanPortal: {fileID: 0}
-  anishPortal: {fileID: 0}
   dhruvPortal: {fileID: 0}
   sarvPortal: {fileID: 0}
   questMarker: {fileID: 0}
@@ -132,3 +135,25 @@ MonoBehaviour:
   healthPotion: {fileID: 0}
   invisibilityPotion: {fileID: 0}
   rewardType: 0
+--- !u!95 &2194408160717764337
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 687633762756885871}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: 028f9c4116b66a1489e53be9e8fa4553, type: 3}
+  m_Controller: {fileID: 9100000, guid: 53641084c38a44965b52da27468b2071, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
