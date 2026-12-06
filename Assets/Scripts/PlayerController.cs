@@ -34,6 +34,12 @@ public class PlayerController : MonoBehaviour
     private float dashTimer = 0f;
     private float nextDashTime = 0f;
 
+    [Header("Glide Variables")]
+    public bool canGlide = false;
+    public float glideFallSpeed = -2.5f;
+    public GameObject gliderVisual;
+    private bool isGliding = false;
+
     [Header("Player Health")]
     public int maxHearts = 3;
     public int currHearts;
@@ -135,6 +141,11 @@ public class PlayerController : MonoBehaviour
         
         if (isDashing)
         {
+            isGliding = false;
+            if (gliderVisual != null && gliderVisual.activeSelf)
+            {
+                gliderVisual.SetActive(false);
+            }
             finalVelocity = HandleDash();
             horizontalSpeed = finalVelocity.magnitude;
         } 
@@ -144,6 +155,13 @@ public class PlayerController : MonoBehaviour
 
             Vector3 wasdVelocity = HandleMovement();
             HandleJump(grounded);
+
+            isGliding = canGlide && !grounded && velocity.y < 0f && Input.GetButton("Jump");
+            if (gliderVisual != null && gliderVisual.activeSelf != isGliding)
+            {
+                gliderVisual.SetActive(isGliding);
+            }
+
             ApplyGravity(grounded);
 
             horizontalSpeed = wasdVelocity.magnitude;
@@ -251,6 +269,12 @@ public class PlayerController : MonoBehaviour
     private void ApplyGravity(bool grounded)
     {
         velocity.y += gravity * Time.deltaTime;
+
+        if (isGliding && velocity.y < glideFallSpeed)
+        {
+            velocity.y = glideFallSpeed;
+        }
+
         controller.Move(velocity * Time.deltaTime);
     }
     
