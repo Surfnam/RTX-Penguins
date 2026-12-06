@@ -3,38 +3,44 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System.Linq;
 using System.Reflection;
 
 public static class LevelBuilder
 {
     private const string ScenePath = "Assets/Scenes/LabyrinthFloor01.unity";
+    private const string SharedSnowTemplateScenePath = "Assets/Scenes/LabyrinthFloorZoe-textured.unity";
     private const string MaterialFolder = "Assets/GUIAndLevelDesign/Materials";
     private const string IcePrefabFolder = "Assets/3D Enivronment Assets/Prefabs/IcePrefabs";
+    private const string RockWallPrefabPath = "Assets/Prefabs/Rock Wall.prefab";
 
     [MenuItem("RTX Penguins/Build Labyrinth Level")]
     public static void BuildLevel()
     {
-        EnsureFolder("Assets/GUIAndLevelDesign", "Materials");
-        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        Scene template = EditorSceneManager.OpenScene(SharedSnowTemplateScenePath, OpenSceneMode.Single);
+        Require(template.IsValid(), $"Shared snowy template scene is missing: {SharedSnowTemplateScenePath}");
+        Require(EditorSceneManager.SaveScene(template, ScenePath, true),
+            $"Could not duplicate {SharedSnowTemplateScenePath} as {ScenePath}.");
 
-        Material ice = GetMaterial("Ice", new Color(0.13f, 0.36f, 0.48f), 0.65f, 0.35f);
-        Material darkIce = GetMaterial("DarkIce", new Color(0.035f, 0.11f, 0.18f), 0.35f, 0.15f);
-        Material wall = GetMaterial("Wall", new Color(0.1f, 0.19f, 0.25f), 0.2f, 0.1f);
-        Material hazard = GetMaterial("Hazard", new Color(0.9f, 0.1f, 0.12f), 0.4f, 0.25f);
-        Material accent = GetMaterial("Accent", new Color(0.05f, 0.8f, 0.95f), 0.85f, 0.3f);
-        Material piece = GetMaterial("PuzzlePiece", new Color(1f, 0.58f, 0.06f), 0.7f, 0.45f);
-        Material goal = GetMaterial("Goal", new Color(0.1f, 0.95f, 0.4f), 0.65f, 0.3f);
+        Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        LevelPortal exit = Object.FindObjectsByType<LevelPortal>(FindObjectsSortMode.None)
+            .FirstOrDefault(portal => portal.targetSceneName == "IntroTutorial");
+        Require(exit != null, "The shared snowy template does not contain a return portal.");
+        exit.gameObject.name = "Exit Portal - Return To Hub";
+        exit.targetSceneName = "IntroTutorial";
+        exit.levelCompletedIndex = 4;
+        exit.requiredPieces = 4;
+        EditorUtility.SetDirty(exit);
 
-        CreateEnvironment(darkIce);
-        GameObject levelRoot = new GameObject("LABYRINTH_LEVEL_FLOOR_01");
-        CreateCourse(levelRoot.transform, ice, wall, hazard, accent, piece, goal);
-        CreatePlayerAndCamera();
-        new GameObject("Menu System", typeof(PenguinMenuController));
+        GameObject levelRoot = GameObject.Find("LABYRINTH_LEVEL_FLOOR_01");
+        Require(levelRoot != null, "The shared snowy template is missing its level root.");
+        levelRoot.name = "ORIGINAL_LABYRINTH_LEVEL_FLOOR_01";
 
-        EditorSceneManager.SaveScene(scene, ScenePath);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
         AddSceneToBuildSettings();
         AssetDatabase.SaveAssets();
-        Debug.Log($"Built labyrinth level at {ScenePath}");
+        Debug.Log($"Duplicated shared snowy level template into {ScenePath} and configured Original Labyrinth progression.");
     }
 
     [MenuItem("RTX Penguins/Validate Labyrinth Level")]
@@ -53,15 +59,8 @@ public static class LevelBuilder
         PuzzlePieceDisplay[] pieces = Object.FindObjectsByType<PuzzlePieceDisplay>(FindObjectsSortMode.None);
         Require(pieces.Length == 4, $"Expected 4 puzzle placement markers, found {pieces.Length}.");
 
-        MenuStateTrigger[] triggers = Object.FindObjectsByType<MenuStateTrigger>(FindObjectsSortMode.None);
-        int losses = 0;
-        foreach (MenuStateTrigger trigger in triggers)
-        {
-            Require(trigger.GetComponent<Collider>() != null && trigger.GetComponent<Collider>().isTrigger,
-                $"{trigger.name} does not have a trigger collider.");
-            if (trigger.TriggerResult == MenuStateTrigger.Result.Lose) losses++;
-        }
-        Require(losses >= 4, $"Expected at least 4 lose triggers, found {losses}.");
+        PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+        Require(player.killZThreshold < 0f, "The duplicated level is missing its fall/death threshold.");
 
         LevelPortal[] exits = Object.FindObjectsByType<LevelPortal>(FindObjectsSortMode.None);
         Require(exits.Length == 1, $"Expected 1 level exit portal, found {exits.Length}.");
@@ -71,14 +70,15 @@ public static class LevelBuilder
         Require(exits[0].GetComponent<Collider>() != null && exits[0].GetComponent<Collider>().isTrigger,
             "Level exit does not have a trigger collider.");
 
-        GameObject sharedDecor = GameObject.Find("Shared_Snow_And_Ice_Environment");
-        Require(sharedDecor != null && sharedDecor.transform.childCount == 18,
-            "Expected 18 shared snow and ice decorations.");
-        foreach (Renderer renderer in sharedDecor.GetComponentsInChildren<Renderer>(true))
-        {
-            Require(renderer.sharedMaterial != null && renderer.sharedMaterial.shader.name.StartsWith("Universal Render Pipeline/"),
-                $"{renderer.name} does not use a URP-compatible snow/ice material.");
-        }
+        Transform[] sceneObjects = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+        Require(sceneObjects.Any(item => item.name == "Walkway of snow"),
+            "The duplicated level is missing the shared snowy walkway.");
+        Require(sceneObjects.Any(item => item.name == "Mountains"),
+            "The duplicated level is missing the shared mountain environment.");
+        Require(sceneObjects.Count(item => item.name.StartsWith("RockWall")) >= 10,
+            "The duplicated level is missing the shared rock-wall layout.");
+        Require(sceneObjects.Any(item => item.name == "IceCave"),
+            "The duplicated level is missing the shared ice-cave exit art.");
 
         PenguinMenuController menu = Object.FindFirstObjectByType<PenguinMenuController>();
         Require(menu != null, "Menu controller is missing.");
@@ -91,7 +91,7 @@ public static class LevelBuilder
         Require(menu.CurrentScreen == PenguinMenuController.ScreenState.Lose, "Lose menu transition failed.");
         Time.timeScale = 1f;
 
-        Debug.Log($"LEVEL VALIDATION PASSED: 4 piece markers, {losses} traps, 1 hub exit, lose menu operational.");
+        Debug.Log("LEVEL VALIDATION PASSED: duplicated snowy environment, 4 piece markers, 1 hub exit, fall/death handling, and lose menu operational.");
     }
 
     private static void Require(bool condition, string message)
@@ -291,7 +291,42 @@ public static class LevelBuilder
 
     private static GameObject Wall(string name, Vector3 position, Vector3 scale, Material material, Transform parent)
     {
-        return Primitive(name, PrimitiveType.Cube, position, scale, material, parent);
+        GameObject wall = Primitive(name, PrimitiveType.Cube, position, scale, material, parent);
+        AddSharedRockWallVisual(wall, scale);
+        return wall;
+    }
+
+    private static void AddSharedRockWallVisual(GameObject wall, Vector3 desiredSize)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(RockWallPrefabPath);
+        if (prefab == null)
+        {
+            throw new System.InvalidOperationException($"Shared rock-wall prefab is missing: {RockWallPrefabPath}");
+        }
+
+        GameObject visual = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        visual.name = $"Shared Rock Wall Visual - {wall.name}";
+        visual.transform.SetPositionAndRotation(wall.transform.position, Quaternion.identity);
+
+        foreach (Collider collider in visual.GetComponentsInChildren<Collider>(true))
+        {
+            collider.enabled = false;
+        }
+
+        Renderer[] renderers = visual.GetComponentsInChildren<Renderer>(true);
+        Bounds bounds = renderers[0].bounds;
+        foreach (Renderer renderer in renderers)
+        {
+            bounds.Encapsulate(renderer.bounds);
+            renderer.sharedMaterial = GetMaterial("SharedGlacier", new Color(0.22f, 0.46f, 0.62f), 0.55f, 0.2f);
+        }
+
+        Vector3 fit = new Vector3(
+            desiredSize.x / Mathf.Max(bounds.size.x, 0.001f),
+            desiredSize.y / Mathf.Max(bounds.size.y, 0.001f),
+            desiredSize.z / Mathf.Max(bounds.size.z, 0.001f));
+        visual.transform.localScale = Vector3.Scale(visual.transform.localScale, fit);
+        visual.transform.SetParent(wall.transform, true);
     }
 
     private static void Hazard(string name, Vector3 position, Vector3 scale, Material material, Transform parent)
@@ -348,6 +383,25 @@ public static class LevelBuilder
         if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
         if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
         AssetDatabase.CreateAsset(material, path);
+        return material;
+    }
+
+    private static Material GetSnowGroundMaterial()
+    {
+        Material material = GetMaterial("SharedSnowGround", new Color(0.75f, 0.9f, 1f), 0.55f, 0.05f);
+        Texture2D baseMap = AssetDatabase.LoadAssetAtPath<Texture2D>(
+            "Assets/Stylize Snow Texture/Textures/Vol_22_4_Base_Color.png");
+        Texture2D normalMap = AssetDatabase.LoadAssetAtPath<Texture2D>(
+            "Assets/Stylize Snow Texture/Textures/Vol_22_4_Normal.png");
+        Texture2D occlusionMap = AssetDatabase.LoadAssetAtPath<Texture2D>(
+            "Assets/Stylize Snow Texture/Textures/Vol_22_4_Ambient_Occlusion.png");
+
+        if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", baseMap);
+        if (material.HasProperty("_BaseMap")) material.SetTextureScale("_BaseMap", new Vector2(3f, 3f));
+        if (material.HasProperty("_BumpMap")) material.SetTexture("_BumpMap", normalMap);
+        if (material.HasProperty("_OcclusionMap")) material.SetTexture("_OcclusionMap", occlusionMap);
+        material.EnableKeyword("_NORMALMAP");
+        EditorUtility.SetDirty(material);
         return material;
     }
 
