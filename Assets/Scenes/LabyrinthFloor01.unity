@@ -2035,10 +2035,10 @@ GameObject:
   - component: {fileID: 626811708}
   - component: {fileID: 626811707}
   - component: {fileID: 626811706}
-  - component: {fileID: 626811705}
   - component: {fileID: 626811709}
+  - component: {fileID: 626811710}
   m_Layer: 0
-  m_Name: Exit Portal - Win UI Hook
+  m_Name: Exit Portal - Return To Hub
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2059,20 +2059,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 916895519}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &626811705
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 626811703}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a32d4cc2e6bb46b69cff74f7e92d13fc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  result: 0
-  requiredPieces: 4
 --- !u!23 &626811706
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2168,6 +2154,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.8, y: 0.8, z: 0.8}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &626811710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626811703}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82bc3efa6f1654896b54ade90e7fc826, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  targetSceneName: IntroTutorial
+  levelCompletedIndex: 4
+  requiredPieces: 4
 --- !u!1 &636427553
 GameObject:
   m_ObjectHideFlags: 0
@@ -2212,6 +2213,9 @@ MonoBehaviour:
   player: {fileID: 1899046387}
   offset: {x: 0, y: 5.5, z: -8}
   smoothSpeed: 10
+  mouseSensitivity: 3
+  minPitch: -15
+  maxPitch: 75
   obstructedOpacity: 0.25
   obstructionLayers:
     serializedVersion: 2
@@ -6584,6 +6588,9 @@ MonoBehaviour:
   currentCheckpoint: {x: 0, y: 0, z: 0}
   startPoint: {x: 0, y: 0, z: 0}
   killZThreshold: -15
+  totalDeaths: 0
+  totalCoinsCollected: 0
+  finalPuzzlePieces: 0
   isInDialogue: 0
 --- !u!114 &1899046397
 MonoBehaviour:
@@ -7002,11 +7009,20 @@ MonoBehaviour:
   maxWaitTime: 5
   interactionDistance: 2
   dialogueNumber: 1
+  isVillageElder: 0
+  requiredTutorialPieces: 4
+  zoePortal: {fileID: 0}
+  aryanPortal: {fileID: 0}
+  sarvPortal: {fileID: 0}
+  anishPortal: {fileID: 0}
+  questMarker: {fileID: 0}
   kindReward: 2
   neutralReward: 1
   meanReward: 0
   coinAmount: 1
   potionIcon: {fileID: 0}
+  healthPotion: {fileID: 0}
+  invisibilityPotion: {fileID: 0}
   rewardType: 0
 --- !u!195 &2011491902
 NavMeshAgent:

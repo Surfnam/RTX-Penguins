@@ -13,7 +13,7 @@ enemy AI, checkpoints, and persistent death consequences remain owned by the oth
 
 Open `Assets/Scenes/IntroTutorial.unity` and use the Original Labyrinth portal, or play
 `Assets/Scenes/LabyrinthFloor01.unity` directly. The level is included in Build Settings and its
-win screen can return the player to the hub.
+four-piece exit portal returns the player to the hub and advances the final story stage.
 
 When using a working Unity editor, `RTX Penguins > Build Labyrinth Level` creates the standalone
 `Assets/Scenes/LabyrinthFloor01.unity` scene and adds it to Build Settings.

@@ -53,10 +53,25 @@ public static class LevelHubIntegrator
             portal.targetSceneName = LevelSceneName;
             portal.levelCompletedIndex = 0;
             portal.requiredPieces = 4;
+            existing = portal;
         }
+
+        GameObject hubPortalRoot = PrefabUtility.GetOutermostPrefabInstanceRoot(existing.gameObject);
+        if (hubPortalRoot == null)
+        {
+            hubPortalRoot = existing.transform.root.gameObject;
+        }
+
+        LoreNPC elder = Object.FindObjectsByType<LoreNPC>(FindObjectsSortMode.None)
+            .FirstOrDefault(npc => npc.isVillageElder);
+        Require(elder != null, "Could not find the village elder in the hub.");
+        elder.anishPortal = hubPortalRoot;
+        EditorUtility.SetDirty(elder);
 
         EditorSceneManager.MarkSceneDirty(hub);
         EditorSceneManager.SaveScene(hub);
+
+        IntegrateLevelExit();
         AssetDatabase.SaveAssets();
         Validate();
     }
@@ -74,7 +89,53 @@ public static class LevelHubIntegrator
         Require(matchingPortals.Length == 1,
             $"Expected one hub portal to {LevelSceneName}, found {matchingPortals.Length}.");
 
-        Debug.Log("ORIGINAL LABYRINTH INTEGRATION PASSED: build scene enabled and hub portal connected.");
+        GameObject hubPortalRoot = PrefabUtility.GetOutermostPrefabInstanceRoot(matchingPortals[0].gameObject);
+        if (hubPortalRoot == null)
+        {
+            hubPortalRoot = matchingPortals[0].transform.root.gameObject;
+        }
+
+        LoreNPC elder = Object.FindObjectsByType<LoreNPC>(FindObjectsSortMode.None)
+            .FirstOrDefault(npc => npc.isVillageElder);
+        Require(elder != null && elder.anishPortal == hubPortalRoot,
+            "The village elder is not connected to the Original Labyrinth portal.");
+
+        Scene level = EditorSceneManager.OpenScene(LevelScenePath, OpenSceneMode.Single);
+        LevelPortal[] exits = Object.FindObjectsByType<LevelPortal>(FindObjectsSortMode.None)
+            .Where(portal => portal.targetSceneName == "IntroTutorial")
+            .ToArray();
+        Require(exits.Length == 1, $"Expected one labyrinth return portal, found {exits.Length}.");
+        Require(exits[0].levelCompletedIndex == 4 && exits[0].requiredPieces == 4,
+            "The labyrinth return portal has incorrect progression settings.");
+
+        Debug.Log("ORIGINAL LABYRINTH INTEGRATION PASSED: stage-7 hub portal and stage-8 return portal connected.");
+    }
+
+    private static void IntegrateLevelExit()
+    {
+        Scene level = EditorSceneManager.OpenScene(LevelScenePath, OpenSceneMode.Single);
+        LevelPortal exit = Object.FindObjectsByType<LevelPortal>(FindObjectsSortMode.None)
+            .FirstOrDefault(portal => portal.targetSceneName == "IntroTutorial");
+
+        if (exit == null)
+        {
+            MenuStateTrigger oldExit = Object.FindObjectsByType<MenuStateTrigger>(FindObjectsSortMode.None)
+                .FirstOrDefault(trigger => trigger.TriggerResult == MenuStateTrigger.Result.Win);
+            Require(oldExit != null, "Could not find the labyrinth's old win trigger.");
+
+            GameObject exitObject = oldExit.gameObject;
+            Object.DestroyImmediate(oldExit);
+            exit = exitObject.AddComponent<LevelPortal>();
+        }
+
+        exit.gameObject.name = "Exit Portal - Return To Hub";
+        exit.targetSceneName = "IntroTutorial";
+        exit.levelCompletedIndex = 4;
+        exit.requiredPieces = 4;
+        EditorUtility.SetDirty(exit);
+
+        EditorSceneManager.MarkSceneDirty(level);
+        EditorSceneManager.SaveScene(level);
     }
 
     private static void AddLevelToBuildSettings()

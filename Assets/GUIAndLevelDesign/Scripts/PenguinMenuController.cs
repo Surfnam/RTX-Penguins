@@ -447,13 +447,6 @@ public class PenguinMenuController : MonoBehaviour
 
             GUILayout.Space(10f);
 
-            if (ClickButton("RETURN TO HUB", buttonStyle, GUILayout.Height(50f)))
-            {
-                ReturnToHub();
-            }
-
-            GUILayout.Space(10f);
-
             if (ClickButton("CONTINUE WITH DASH", buttonStyle, GUILayout.Height(50f)))
             {
                 ContinueLevel();
@@ -658,18 +651,6 @@ public class PenguinMenuController : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    private void ReturnToHub()
-    {
-        PlayerController player = FindFirstObjectByType<PlayerController>();
-        if (player != null)
-        {
-            GameProgression.SaveInventory(player.GetComponent<Inventory>());
-        }
-
-        Time.timeScale = 1f;
-        SceneManager.LoadScene("IntroTutorial");
     }
 
     private void ContinueLevel()

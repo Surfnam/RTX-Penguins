@@ -53,17 +53,22 @@ public static class LevelBuilder
         Require(pieces.Length == 4, $"Expected 4 puzzle placement markers, found {pieces.Length}.");
 
         MenuStateTrigger[] triggers = Object.FindObjectsByType<MenuStateTrigger>(FindObjectsSortMode.None);
-        int wins = 0;
         int losses = 0;
         foreach (MenuStateTrigger trigger in triggers)
         {
             Require(trigger.GetComponent<Collider>() != null && trigger.GetComponent<Collider>().isTrigger,
                 $"{trigger.name} does not have a trigger collider.");
-            if (trigger.TriggerResult == MenuStateTrigger.Result.Win) wins++;
-            else losses++;
+            if (trigger.TriggerResult == MenuStateTrigger.Result.Lose) losses++;
         }
-        Require(wins == 1, $"Expected 1 win trigger, found {wins}.");
         Require(losses >= 4, $"Expected at least 4 lose triggers, found {losses}.");
+
+        LevelPortal[] exits = Object.FindObjectsByType<LevelPortal>(FindObjectsSortMode.None);
+        Require(exits.Length == 1, $"Expected 1 level exit portal, found {exits.Length}.");
+        Require(exits[0].targetSceneName == "IntroTutorial", "Level exit does not return to the hub.");
+        Require(exits[0].levelCompletedIndex == 4, "Level exit does not advance Anish's story stage.");
+        Require(exits[0].requiredPieces == 4, "Level exit must require all 4 puzzle pieces.");
+        Require(exits[0].GetComponent<Collider>() != null && exits[0].GetComponent<Collider>().isTrigger,
+            "Level exit does not have a trigger collider.");
 
         PenguinMenuController menu = Object.FindFirstObjectByType<PenguinMenuController>();
         Require(menu != null, "Menu controller is missing.");
@@ -72,14 +77,11 @@ public static class LevelBuilder
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         Require(applyState != null, "Menu state transition method is missing.");
         applyState.Invoke(menu, new object[] { PenguinMenuController.ScreenState.Playing });
-        menu.ShowWin();
-        Require(menu.CurrentScreen == PenguinMenuController.ScreenState.Win, "Win menu transition failed.");
-        applyState.Invoke(menu, new object[] { PenguinMenuController.ScreenState.Playing });
         menu.ShowLose();
         Require(menu.CurrentScreen == PenguinMenuController.ScreenState.Lose, "Lose menu transition failed.");
         Time.timeScale = 1f;
 
-        Debug.Log($"LEVEL VALIDATION PASSED: 4 piece markers, {losses} traps, 1 exit, menus operational.");
+        Debug.Log($"LEVEL VALIDATION PASSED: 4 piece markers, {losses} traps, 1 hub exit, lose menu operational.");
     }
 
     private static void Require(bool condition, string message)
@@ -143,11 +145,13 @@ public static class LevelBuilder
         Wall("Exit Left", position + new Vector3(-2.3f, 1.8f, 0f), new Vector3(1f, 4.5f, 1f), wall, frame.transform);
         Wall("Exit Right", position + new Vector3(2.3f, 1.8f, 0f), new Vector3(1f, 4.5f, 1f), wall, frame.transform);
         Wall("Exit Top", position + new Vector3(0f, 4f, 0f), new Vector3(5.6f, 1f, 1f), wall, frame.transform);
-        GameObject portal = Primitive("Exit Portal - Win UI Hook", PrimitiveType.Cube, position + new Vector3(0f, 1.7f, 0f), new Vector3(3.6f, 3.5f, 0.35f), goal, frame.transform);
+        GameObject portal = Primitive("Exit Portal - Return To Hub", PrimitiveType.Cube, position + new Vector3(0f, 1.7f, 0f), new Vector3(3.6f, 3.5f, 0.35f), goal, frame.transform);
         BoxCollider collider = portal.GetComponent<BoxCollider>();
         collider.isTrigger = true;
-        MenuStateTrigger trigger = portal.AddComponent<MenuStateTrigger>();
-        trigger.TriggerResult = MenuStateTrigger.Result.Win;
+        LevelPortal exit = portal.AddComponent<LevelPortal>();
+        exit.targetSceneName = "IntroTutorial";
+        exit.levelCompletedIndex = 4;
+        exit.requiredPieces = 4;
     }
 
     private static void CreatePlayerAndCamera()

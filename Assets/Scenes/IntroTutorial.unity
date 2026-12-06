@@ -1213,6 +1213,11 @@ MonoBehaviour:
   targetSceneName: LabyrinthFloor01
   levelCompletedIndex: 0
   requiredPieces: 4
+--- !u!1 &292828707 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4496040531513438233, guid: 789c4027bd6b84d2e9c93d0fe263245d, type: 3}
+  m_PrefabInstance: {fileID: 292828704}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &361886774
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5569,6 +5574,10 @@ PrefabInstance:
       propertyPath: sarvPortal
       value: 
       objectReference: {fileID: 1154768692}
+    - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
+      propertyPath: anishPortal
+      value:
+      objectReference: {fileID: 292828707}
     - target: {fileID: 7239259257828276439, guid: e6d6248fb29a94d079bf4c9d58f4d18f, type: 3}
       propertyPath: aryanPortal
       value: 
